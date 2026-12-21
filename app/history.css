@@ -6,7 +6,7 @@
   grid-row: 1;
   grid-template-columns: repeat(24, minmax(0, 1fr)) 18px;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   min-height: 40px;
   margin: -7px 0;
   list-style: none;
@@ -16,7 +16,7 @@
 .history > summary::-webkit-details-marker { display: none }
 .history > summary svg { justify-self: end }
 .history[open] > summary svg { transform: rotate(180deg) }
-.history > summary i { display: block; height: 17px; border-radius: 2px }
+.history > summary i { display: block; height: 14px; border-radius: 2px }
 .history > summary i:hover { transform: scaleY(1.28) }
 .history > summary:focus-visible, .history-scroll:focus-visible {
   outline: 2px solid currentColor;
@@ -48,9 +48,12 @@
 .history tbody th { font-weight: 400 }
 .history tbody tr + tr > * { border-top: 1px solid #e5eaef }
 .history td i { display: inline-block; width: 6px; height: 10px; border-radius: 2px; margin-right: 6px }
+@media (min-width: 601px) and (max-width: 760px) {
+  .history > summary { gap: 2px }
+}
 @media (max-width: 600px) {
-  .history > summary { grid-column: 1 / -1; grid-row: 2; margin: 0 0 -9px }
-  .history > summary i { height: 13px }
+  .history > summary { grid-column: 1 / -1; grid-row: 2; margin: -2px 0 -10px }
+  .history > summary i { height: 10px }
   .history :is(th,td) { padding: 7px 4px }
   .history table { font-size: 12px }
   .history td i { display: none }

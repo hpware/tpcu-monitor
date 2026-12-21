@@ -35,9 +35,14 @@ export default async function Page({params}:PageProps) {
     timeZone:'Asia/Taipei', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
   })
   const healthy = items.filter(i => i.status === '正常').length
-  const sections = [...new Set(items.map(i => i.row.group))].map(group => ({
-    group, icon: Object.hasOwn(icons,group) ? icons[group] : Globe, entries: items.filter(i => i.row.group === group)
-  }))
+  const sections = [...new Set(items.map(i => i.row.group))].map(group => {
+    const entries=items.filter(i=>i.row.group===group)
+    const warnings=entries.filter(i=>i.status==='降級')
+    const cause=warnings[0]?.last?.error
+    const sharedWarning=warnings.length>1 && cause && warnings.every(i=>i.last?.error===cause)
+      ? warnings.length+t(' 項降級')+' · '+translateError(t,cause) : null
+    return {group,icon:Object.hasOwn(icons,group)?icons[group]:Globe,entries,sharedWarning}
+  })
   const down = items.filter(i => i.status === '異常').length
   const degraded = items.filter(i => i.status === '降級').length
   const unknown = items.filter(i => i.status === '未知').length
@@ -70,19 +75,24 @@ export default async function Page({params}:PageProps) {
       <span>{t('近 24 小時，每格 1 小時。點選查看紀錄。')}</span>
       <div>{['正常','降級','部分異常','異常','公告停機',...(blocked?['公告封鎖']:[]),'無資料'].map(s=><span key={s}><i data-state={s}/>{t(s)}</span>)}</div>
     </div>
-    {sections.map(({group,icon:Icon,entries}) =>
+    {sections.map(({group,icon:Icon,entries,sharedWarning}) =>
       <section key={group}>
-      <h2><Icon size={17} aria-hidden="true"/>{t(group)}</h2>
+      <div className="section-heading">
+        <h2><Icon size={17} aria-hidden="true"/>{t(group)}</h2>
+        {sharedWarning && <small>{sharedWarning}</small>}
+      </div>
       <ul>{entries.map(({row, last, status}) =>
         <li key={row.id} id={'service-'+row.id}>
           <div className="service">
-            {row.override || row.id === 'mx' ? <span className="name">{t(row.name)}</span> : <a className="name" href={row.url}>{t(row.name)}<ArrowUpRight size={14} aria-hidden="true"/></a>}
+            <div className="service-label">
+              {row.override || row.id === 'mx' ? <span className="name">{t(row.name)}</span> : <a className="name" href={row.url}>{t(row.name)}<ArrowUpRight size={14} aria-hidden="true"/></a>}
+              {status === '未知' && <small>{t(last ? '超過 3 分鐘沒有新的檢查結果。' : '尚未取得檢查結果。')}</small>}
+              {(status==='異常'||status==='降級') && last?.error && last.error!=='連線逾時' &&
+                <small className={status==='降級' && sharedWarning?'visually-hidden':undefined}>{translateError(t,last.error)}</small>}
+            </div>
             <span className="status" data-state={status}>{t(status === '異常' && last?.error === '連線逾時' ? '連線逾時' : status === '停機' ? '公告停機' : status)}</span>
             <History row={row} now={now} locale={locale} />
           </div>
-          {status === '未知' && <small>{t(last ? '超過 3 分鐘沒有新的檢查結果。' : '尚未取得檢查結果。')}</small>}
-          {(status === '異常' || status === '降級') && last?.error && last.error !== '連線逾時' &&
-            <small>{translateError(t,last.error)}</small>}
           {alerts.filter(n=>n.serviceId===row.id).map(n=>n.detail ?
             <details className="school-report" id={'notice-'+n.id} key={n.id}>
               <summary>{t('學校已通報')}</summary>

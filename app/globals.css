@@ -58,23 +58,43 @@ i[data-state="部分異常"] { background:#e37132 }
 i[data-state="異常"] { background:#d84649 }
 i[data-state="公告停機"] { background:#875174 }
 i[data-state="無資料"] { background:#e1e7ed }
-.board h2 { font-size:16px; color:#283e52; padding-bottom:9px }
-.board h2 svg { color:#5c7186 }
-.board section { margin-top:28px; scroll-margin-top:20px }
-.board section ul { border-top-color:#cbd6de }
-.board section li { padding:13px 0; scroll-margin-top:20px }
+.board section {
+  margin-top:22px;
+  scroll-margin-top:20px;
+  border:1px solid #dce4eb;
+  border-radius:12px;
+}
+.section-heading {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px 14px;
+  padding:12px 18px;
+  border-radius:11px 11px 0 0;
+  background:#f6f8fa;
+}
+.board h2 { font-size:15px; color:#23394e; padding:0; font-weight:650 }
+.board h2 svg { color:#546c83; flex:none }
+.section-heading small { font-size:13px; color:#895307 }
+.board section ul { border-color:#e3e9ee }
+.board section li { padding:12px 18px; scroll-margin-top:20px; border-color:#e9eef2 }
+.board section li:last-child { border-bottom:0; border-radius:0 0 11px 11px }
 .board section li:target { background:#f2f7fb }
-.service { display:grid; grid-template-columns:minmax(0,1fr) 37% 5rem; align-items:center; column-gap:20px }
-.name { color:inherit; font-size:15px; font-weight:500 }
-a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
-.name svg { margin-left:5px; color:#677d91; vertical-align:-1px }
+.service { display:grid; grid-template-columns:minmax(0,1fr) 30% 6rem; align-items:center; column-gap:16px }
+.service-label { display:flex; align-items:baseline; gap:2px 12px; flex-wrap:wrap; min-width:0 }
+.service-label small { font-size:13px; color:#55687b }
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.name { color:inherit; font-size:15px; font-weight:500; line-height:1.6 }
+a.name { padding:8px 0; margin:-8px 0; text-decoration:none }
+.name svg { margin-left:4px; color:#7b8da0; vertical-align:-1px }
 .name:hover:is(a) { color:#1258ab; text-decoration:underline }
-.status { grid-column:3; grid-row:1; justify-self:end; border-radius:6px; padding:3px 8px; font-size:13px; font-weight:600; color:#086548; background:#e6f6ee }
-.status[data-state="降級"] { color:#835108; background:#fff2d4 }
-.status[data-state="異常"] { color:#ac282e; background:#fff0ef }
-.status[data-state="停機"] { color:#7a3f65; background:#f6edf4 }
-.status[data-state="未知"] { color:#536579; background:#eef2f6 }
-.board section li > small { font-size:13px }
+.status { grid-column:3; grid-row:1; justify-self:end; gap:7px; font-size:14px; font-weight:550; color:#087254; white-space:nowrap }
+.status::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; flex:none }
+.status[data-state="降級"] { color:#976000 }
+.status[data-state="異常"] { color:#b52c32 }
+.status[data-state="停機"] { color:#7a3f65 }
+.status[data-state="未知"] { color:#536579 }
 .board .disclaimer { line-height:1.8; font-size:13px }
 .board footer { gap:14px; border-top:1px solid #dde5ec; margin-top:16px; padding-top:12px }
 .board footer nav button { background:transparent }
@@ -86,14 +106,15 @@ a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
   .overview { padding:10px 12px; gap:3px }
   .overview small { font-size:12px }
   .legend div { gap:4px 10px; font-size:12px }
-  .board section { margin-top:22px }
+  .board section { margin-top:16px }
+  .board section li,.section-heading { padding:11px 13px }
+  .section-heading { align-items:flex-start; flex-direction:column }
+  .service-label { flex-direction:column; align-items:flex-start }
   .service { grid-template-columns:minmax(0,1fr) auto; column-gap:10px }
   .status { grid-column:2 }
   .board footer { font-size:13px; gap:6px 12px }
   .board footer > span { width:100% }
 }
-.board .name { font-size:16px }
-.board .status { font-size:14px; white-space:nowrap }
 .board section li > small, .board section li p { font-size:14px; line-height:1.65; color:#47596b }
 .board section li time { white-space:nowrap }
 .board .overview p { row-gap:4px }
@@ -106,10 +127,10 @@ a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
   .board .name { line-height:1.5 }
 }
 .heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px }
-.board:not(:lang(zh)) .service { grid-template-columns:minmax(0,1fr) 33% 8rem }
+.board:not(:lang(zh)) .service { grid-template-columns:minmax(0,1fr) 28% 7rem }
 .board:not(:lang(zh)) .status { white-space:normal; text-align:center }
 @media(max-width:600px){
-  .board:not(:lang(zh)) .service { grid-template-columns:minmax(0,1fr) minmax(0,6.75rem) }
+  .board:not(:lang(zh)) .service { grid-template-columns:minmax(0,1fr) fit-content(6.75rem) }
   .board .heading h1 { flex:1 1 300px }
 }
 .languages { display:flex; align-items:center; flex-wrap:wrap; gap:4px; font-size:14px }
@@ -121,5 +142,5 @@ a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
 .school-report { margin-top:4px; font-size:14px; color:#47596b }
 .school-report summary { cursor:pointer; color:#1258ab }
 i[data-state="公告封鎖"] { background:#c25b15 }
-.status[data-state="公告封鎖"] { color:#903609; background:#fff0e2 }
+.status[data-state="公告封鎖"] { color:#903609 }
 .board h2 { overflow-wrap:anywhere }

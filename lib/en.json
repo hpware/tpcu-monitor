@@ -17,6 +17,7 @@
   "連線逾時": "Timeout",
 
   " 項連線異常": " down",
+  " 項降級": " degraded",
   " 項憑證異常": " degraded (TLS)",
   " 項狀態未知": " unknown",
   " 項公告停機": " offline by notice",
