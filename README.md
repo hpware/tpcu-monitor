@@ -62,7 +62,7 @@ Use a **confidential** OpenID Connect client with authorization code flow, PKCE 
 | `OIDC_CLIENT_ID` | Client ID assigned by your provider |
 | `OIDC_CLIENT_SECRET` | Matching secret, used only by the web server |
 
-For Authentik, select the per-provider issuer mode. Register the exact redirect URI `<SITE_URL>/admin/callback`. Include the openid and profile scope mappings with the groups claim. Restrict access to members of `tpcu-monitor-admins`. Keep the secret out of Git and browser settings.
+For Authentik, select the per-provider issuer mode. Register the exact redirect URI `<SITE_URL>/admin/callback`. Enable the `openid` scope. **Everyone who signs in to this application has full administrator access.** Restrict the application to authorized users in Authentik before enabling login. The monitor does not check group membership. Keep the secret out of Git and browser settings.
 
 Recreate the Compose web container after updating configuration with `docker compose up -d --no-build --force-recreate web`. Missing settings disable admin access while the status page stays public. Sessions last up to an hour and end sooner when the ID token expires. Use the footer 登入 link to sign in. Signed-out visits to /admin redirect to /. Search indexing is off unless SITE_URL is set and ALLOW_INDEXING=true.
 

@@ -9,6 +9,7 @@ const clock = new Intl.DateTimeFormat('zh-TW', {
 
 export default function History({row, now, locale}: {row: Row; now: number; locale:Locale}) {
   const t=translator(locale)
+  const last = row.history.at(-1)
   const bins = hourly(row, now).map(bin => {
     const range = clock.format(bin.from) + '–' + clock.format(bin.to)
     const measured = bin.up + bin.down + bin.degraded > 0
@@ -25,6 +26,9 @@ export default function History({row, now, locale}: {row: Row; now: number; loca
     </summary>
     <div className="history-scroll" role="region" aria-label={name} tabIndex={0}>
       <table aria-label={name + t('（各時段檢查次數）')}>
+        {last && <caption>{t('最後檢查')} <time dateTime={new Date(last.at).toISOString()}>
+          {new Date(last.at).toLocaleString(locale,{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}
+        </time> {t('（臺灣時間）')}</caption>}
         <thead><tr>
           <th scope="col">{t('臺灣時間')}</th><th scope="col">{t('狀態')}</th>
           <th scope="col">{t('正常')}</th><th scope="col">{t('降級')}</th><th scope="col">{t('異常')}</th>

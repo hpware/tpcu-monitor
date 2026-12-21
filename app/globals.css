@@ -121,5 +121,5 @@ a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
 .languages { display:flex; align-items:center; flex-wrap:wrap; gap:4px; font-size:14px }
 .heading .languages { margin-left:auto; color:#506478 }
 .heading .languages a { padding:9px 7px; text-decoration:none; border-radius:6px }
-.heading .languages a:hover { text-decoration:underline }
+.heading .languages a:hover { background:#f4f7fa }
 .heading .languages a[aria-current] { background:#edf3f7; color:#183d54; font-weight:600 }

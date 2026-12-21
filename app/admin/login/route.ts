@@ -14,7 +14,7 @@ export async function POST(req:Request){
     const state=oidc.randomState()
     const nonce=oidc.randomNonce()
     const url=oidc.buildAuthorizationUrl(config,{
-      scope:'openid profile',redirect_uri:site+'/admin/callback',response_type:'code',state,nonce,
+      scope:'openid',redirect_uri:site+'/admin/callback',response_type:'code',state,nonce,
       code_challenge_method:'S256',code_challenge:await oidc.calculatePKCECodeChallenge(verifier)
     })
     const res=NextResponse.json({url:url.href},{headers:{'Cache-Control':'no-store'}})

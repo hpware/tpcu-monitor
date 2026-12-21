@@ -10,9 +10,6 @@ export function origin(){
   const u=URL.parse(value)
   return u?.protocol==='https:' && u.origin===value ? value : null
 }
-export function allowed(groups:unknown) {
-  return Array.isArray(groups) && groups.includes('tpcu-monitor-admins')
-}
 function hash(value:string){
   const scope=[process.env.OIDC_ISSUER,process.env.OIDC_CLIENT_ID,value]
   return createHash("sha256").update(JSON.stringify(scope)).digest("hex")

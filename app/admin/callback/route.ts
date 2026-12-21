@@ -1,6 +1,6 @@
 import * as oidc from 'openid-client'
 import {NextResponse, type NextRequest} from 'next/server'
-import {allowed,origin,issue,cookieName,options} from '../../../lib/session'
+import {origin,issue,cookieName,options} from '../../../lib/session'
 import {oidcSettings,provider} from '../../../lib/oidc'
 
 import type {LoginNotice} from '../../../lib/login-notice'
@@ -23,14 +23,11 @@ export async function GET(req:NextRequest){
     const {state,nonce,verifier}=JSON.parse(req.cookies.get('__Host-flow')?.value || '{}')
     if(![state,nonce,verifier].every(v=>typeof v==='string' && v.length>=32)) return finish('flow')
     stage='provider'
-    const {client,exchange}=await provider(settings)
+    const {exchange}=await provider(settings)
     stage='exchange'
     const tokens=await exchange(new URL(site+'/admin/callback'+req.nextUrl.search),{state,nonce,verifier})
     const claims=tokens.claims()
     if(!claims) return finish('exchange')
-    stage='profile'
-    const groups=claims.groups ?? (await oidc.fetchUserInfo(client,tokens.access_token,claims.sub)).groups
-    if(!allowed(groups)) return finish('group')
     const maxAge=Math.min(3600,claims.exp-Math.floor(Date.now()/1000))
     if(maxAge<=0) return finish('flow')
     stage='session'

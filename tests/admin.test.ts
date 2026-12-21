@@ -6,7 +6,7 @@ process.env.DATA_DIR=dir
 cleanup(()=>rmSync(dir,{recursive:true,force:true}))
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {issue,revoke,cookieName,allowed} from '../lib/session.ts'
+import {issue,revoke,cookieName} from '../lib/session.ts'
 import {execFileSync} from 'node:child_process'
 import {PUT, DELETE, PATCH} from '../app/api/admin/route.ts'
 import {overridden, snapshot, saveSample} from '../lib/store.ts'
@@ -25,8 +25,6 @@ test('Admin authorization, school source, persistent pin and removal', async ()=
   delete process.env.SITE_URL
   assert.equal((await PUT(request())).status,401)
   process.env.SITE_URL='https://monitor.example'
-  assert.equal(allowed(['tpcu-monitor-admins']),true)
-  assert.equal(allowed(['users']),false)
   const bad=request(); bad.headers.set('origin','https://other.example')
   assert.equal((await PUT(bad)).status,401)
   assert.equal((await DELETE(request(post,'wrong'))).status,401)

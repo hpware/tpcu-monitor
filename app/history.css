@@ -41,6 +41,7 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.history caption { padding: 7px 10px; text-align: left; white-space: normal }
 .history :is(th,td) { padding: 7px 10px; text-align: right }
 .history :is(th,td):nth-child(-n+2) { text-align: left }
 .history thead th { position: sticky; top: 0; background: #eaf0f4; font-weight: 600 }

@@ -59,13 +59,13 @@ test('HS256-only issuer requires a valid signature, state and nonce',async t=>{
       return Response.json({issuer:issuer.href,token_endpoint:issuer+'token',id_token_signing_alg_values_supported:['HS256']})
     }
     assert.equal(String(url),issuer+'token')
-    const id_token=await new SignJWT({nonce:flow.nonce,groups:['tpcu-monitor-admins']})
+    const id_token=await new SignJWT({nonce:flow.nonce})
       .setProtectedHeader({alg:'HS256'}).setIssuer(issuer.href).setAudience(clientId)
       .setSubject('user').setIssuedAt().setExpirationTime('5m').sign(new TextEncoder().encode(key))
     return Response.json({token_type:'Bearer',access_token:'test',id_token})
   })
   const {exchange}=await provider({issuer,clientId,secret})
-  assert.deepEqual((await exchange(callback,flow)).claims()?.groups,['tpcu-monitor-admins'])
+  assert.equal((await exchange(callback,flow)).claims()?.sub,'user')
   await assert.rejects(exchange(callback,{...flow,nonce:'wrong'}))
   await assert.rejects(exchange(callback,{...flow,state:'wrong'}))
   key+='wrong'
