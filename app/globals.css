@@ -99,3 +99,17 @@ a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
   .board footer { font-size:13px; gap:6px 12px }
   .board footer > span { width:100% }
 }
+.board .name { font-size:16px }
+.board .status { font-size:14px; white-space:nowrap }
+.board section li > small, .board section li p { font-size:14px; line-height:1.65; color:#47596b }
+.board section li > small.restored { color:#06734e }
+.board section li time { white-space:nowrap }
+.board .overview p { row-gap:4px }
+.board .overview strong { flex-wrap:nowrap }
+.board .overview strong::before { flex:none }
+.board .overview p span { white-space:nowrap }
+@media(max-width:600px){
+  .board .overview { display:grid; grid-template-columns:minmax(0,1fr); gap:6px }
+  .board .overview small { font-size:13px }
+  .board .name { line-height:1.5 }
+}
