@@ -43,3 +43,7 @@ OpenStatus-compatible output is built locally. Existing subscribers must use thi
 * /api/status returns raw observations including the diagnostic addresses. A degraded sample has up and degraded set to true.
 
 After a failed or degraded check, the first fully verified success displays 已恢復正常 for one hour. Feeds include the recovery for 24 hours. Clearing an outage announcement also waits for a successful probe.
+
+## Credits
+
+Howard defined the requirements and reviewed the design. The initial UI was developed with Claude Opus 5.5, HTTP monitoring with Muse Ember 1.1, and the original admin API with DeepSeek V4.1 Flash 1214. Later revisions and integration were AI-assisted. The original status page used [OpenStatus](https://github.com/openstatusHQ/openstatus).
