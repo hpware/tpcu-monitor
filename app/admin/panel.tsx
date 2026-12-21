@@ -45,7 +45,7 @@ export default async function Panel({section}:{section:string}){
         )}
       </div>)}</nav>
       <div className="exit">
-        <Language locale={locale}/>
+        <Language locale={locale} admin/>
         <a href="/"><ExternalLink size={17}/>{t('服務狀態')}</a>
         <form method="post" action="/admin/logout"><button><LogOut size={17}/>{t('登出')}</button></form>
       </div>

@@ -12,7 +12,7 @@ export default function History({row, now, locale}: {row: Row; now: number; loca
   const bins = hourly(row, now).map(bin => {
     const range = clock.format(bin.from) + '–' + clock.format(bin.to)
     const measured = bin.up + bin.down + bin.degraded > 0
-    const counts = !measured ? '' : locale==='en' ? ` (${t('正常')} ${bin.up}, ${t('降級')} ${bin.degraded}, ${t('異常')} ${bin.down})` : `（正常 ${bin.up} 次，降級 ${bin.degraded} 次，異常 ${bin.down} 次）`
+    const counts = !measured ? '' : locale!=='zh-TW' ? ` (${t('正常')} ${bin.up}, ${t('降級')} ${bin.degraded}, ${t('異常')} ${bin.down})` : `（正常 ${bin.up} 次，降級 ${bin.degraded} 次，異常 ${bin.down} 次）`
     return {...bin, range, measured, label: range + ' ' + t(bin.state) + counts}
   })
   const name = t(row.name) + ' ' + t('過去 24 小時紀錄')

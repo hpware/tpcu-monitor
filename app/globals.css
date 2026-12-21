@@ -112,12 +112,14 @@ a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
   .board .name { line-height:1.5 }
 }
 .heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px }
-.heading .language { display:flex; align-items:center; gap:6px; padding:8px 10px; color:#27465d; font-size:14px; margin-left:auto }
-.heading .language:hover { background:#f3f6f8 }
-:lang(en).board .service { grid-template-columns:minmax(0,1fr) 33% 8rem }
-:lang(en).board .status { white-space:normal; text-align:center }
+.board:not(:lang(zh)) .service { grid-template-columns:minmax(0,1fr) 33% 8rem }
+.board:not(:lang(zh)) .status { white-space:normal; text-align:center }
 @media(max-width:600px){
-  :lang(en).board .service { grid-template-columns:minmax(0,1fr) minmax(0,6.75rem) }
-  .heading .language { min-height:40px }
+  .board:not(:lang(zh)) .service { grid-template-columns:minmax(0,1fr) minmax(0,6.75rem) }
   .board .heading h1 { flex:1 1 300px }
 }
+.languages { display:flex; align-items:center; flex-wrap:wrap; gap:4px; font-size:14px }
+.heading .languages { margin-left:auto; color:#506478 }
+.heading .languages a { padding:9px 7px; text-decoration:none; border-radius:6px }
+.heading .languages a:hover { text-decoration:underline }
+.heading .languages a[aria-current] { background:#edf3f7; color:#183d54; font-weight:600 }

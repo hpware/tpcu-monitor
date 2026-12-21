@@ -1,14 +1,14 @@
 import {Activity, ArrowUpRight, BookOpen, Building2, Globe, Mail, Network, type LucideIcon} from 'lucide-react'
 import {cookies} from 'next/headers'
-import {cookieName,valid} from '../lib/session'
-import {getLocale} from '../lib/locale'
-import {translator,translateError} from '../lib/i18n'
-import Language from './language'
-import { title, disclaimer } from '../lib/site'
-import History from './history'
-import { services } from '../lib/services'
-import { enabled, snapshot, notices } from '../lib/store'
-import Footer from './footer'
+import {cookieName,valid} from '../../lib/session'
+import {pageLocale,type PageProps} from '../../lib/locale'
+import {translator,translateError,type Locale} from '../../lib/i18n'
+import Language from '../language'
+import { title, disclaimer } from '../../lib/site'
+import History from '../history'
+import { services } from '../../lib/services'
+import { enabled, snapshot, notices } from '../../lib/store'
+import Footer from '../footer'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,7 +18,7 @@ const icons:Record<string,LucideIcon> = {
 
 const clock = new Intl.DateTimeFormat('zh-TW', {timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
 
-function explain(locale:'zh-TW'|'en',status:string,error?:string){
+function explain(locale:Locale,status:string,error?:string){
   const t=translator(locale)
   const detail=translateError(t,error)
   if(status==='降級') return t('網站有回應，但瀏覽器可能顯示安全警告。')+(locale==='zh-TW'?'':' ')+detail
@@ -28,8 +28,8 @@ function explain(locale:'zh-TW'|'en',status:string,error?:string){
   return detail || t('本站無法確認服務是否可用。')
 }
 
-export default async function Page() {
-  const locale=await getLocale()
+export default async function Page({params}:PageProps) {
+  const locale=await pageLocale(params)
   const t=translator(locale)
   const loggedIn=valid((await cookies()).get(cookieName)?.value)
   const rows = snapshot(services.filter(service => enabled(service.id) && service.group !== '舊校務節點'))
@@ -66,7 +66,7 @@ export default async function Page() {
       <div className="heading"><h1><Activity aria-hidden="true" size={27}/><span>{t(title)}</span></h1><Language locale={locale}/></div>
       <div className="overview">
         <p role="status">
-          <strong data-health={health}>{summary.join(locale==='en'?', ':'、') || t(rows.length>pinned ? '監測中的服務皆正常' : '尚無監測中的服務')}</strong>
+          <strong data-health={health}>{summary.join(locale!=='zh-TW'?', ':'、') || t(rows.length>pinned ? '監測中的服務皆正常' : '尚無監測中的服務')}</strong>
           {pinned>0 && <span>{pinned}{t(' 項公告停機')}</span>}
           {healthy<items.length && healthy>0 && <span>{healthy}{t(' 項正常')}</span>}
         </p>
@@ -90,7 +90,7 @@ export default async function Page() {
           </div>
           {status === '未知' && <small>{t(last ? '超過 3 分鐘沒有新的檢查結果。' : '尚未取得檢查結果。')}</small>}
           {(status === '異常' || status === '降級') && last && <small>
-            {explain(locale,status,last.error)} <time dateTime={new Date(last.at).toISOString()}>{locale==='en'?t('最後檢查')+' '+clock.format(last.at):'（'+clock.format(last.at)+' 檢查）'}</time>
+            {explain(locale,status,last.error)} <time dateTime={new Date(last.at).toISOString()}>{locale!=='zh-TW'?t('最後檢查')+' '+clock.format(last.at):'（'+clock.format(last.at)+' 檢查）'}</time>
           </small>}
           {row.override && <p>{t(row.override.reason)} <a href={row.override.source}>{t('學校公告')}</a></p>}
         </li>

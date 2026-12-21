@@ -48,3 +48,6 @@
   .console aside nav { margin-top:16px }
   .console aside :is(a,button) { min-height:44px }
 }
+.console aside .languages { gap:5px; margin:6px 0 }
+.console aside .languages button { width:auto; font-size:13px; padding:7px 5px; margin:0; border:0 }
+.console aside .languages button[aria-pressed=true] { color:#70d9c5; background:#213c40 }

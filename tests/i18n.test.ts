@@ -20,3 +20,16 @@ test('English covers the service list, key status labels and combined errors',()
   assert.match(error,/503/)
   assert.doesNotMatch(error,/\p{Script=Han}/u)
 })
+
+import english from '../lib/en.json' with {type:'json'}
+import vietnamese from '../lib/vi.json' with {type:'json'}
+
+test('Vietnamese covers the same interface and retains dynamic spacing',()=>{
+  const t=translator('vi')
+  assert.deepEqual(Object.keys(vietnamese).sort(),Object.keys(english).sort())
+  for(const key of Object.keys(english)){
+    assert.ok(t(key).trim())
+    assert.doesNotMatch(t(key),/\p{Script=Han}/u)
+    assert.equal(t(key).startsWith(' '),translator('en')(key).startsWith(' '),key)
+  }
+})
