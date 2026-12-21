@@ -10,7 +10,7 @@ services:
     <<: *runtime
     build: .
     ports:
-      - "127.0.0.1:${TPCU_PORT:-43178}:3000"
+      - "${TPCU_PORT:-43178}:3000"
     environment:
       SITE_URL: ${SITE_URL:-}
       TPCU_PORT: ${TPCU_PORT:-43178}
