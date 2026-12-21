@@ -1,4 +1,4 @@
-import {AlertCircle, Activity, ArrowUpRight, BookOpen, Building2, Globe, Mail, Network, type LucideIcon} from 'lucide-react'
+import {Activity, ArrowUpRight, BookOpen, Building2, Globe, Mail, Network, type LucideIcon} from 'lucide-react'
 import {cookies} from 'next/headers'
 import {cookieName,valid} from '../lib/session'
 import {getLocale} from '../lib/locale'
@@ -44,14 +44,10 @@ export default async function Page() {
   const time = new Date(latest).toLocaleString(locale, {
     timeZone:'Asia/Taipei', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
   })
-  const healthy = items.filter(i => i.status === '正常')
-  const attention = items.filter(i => i.status !== '正常')
-  const priority = ['異常','降級','未知','停機']
-  attention.sort((a,b) => priority.indexOf(a.status)-priority.indexOf(b.status))
-  const sections = [...new Set(healthy.map(i => i.row.group))].map(group => ({
-    group, icon: icons[group] ?? Globe, entries: healthy.filter(i => i.row.group === group)
+  const healthy = items.filter(i => i.status === '正常').length
+  const sections = [...new Set(items.map(i => i.row.group))].map(group => ({
+    group, icon: icons[group] ?? Globe, entries: items.filter(i => i.row.group === group)
   }))
-  if (attention.length) sections.unshift({group:'異常與公告', icon:AlertCircle, entries:attention})
   const down = items.filter(i => i.status === '異常').length
   const degraded = items.filter(i => i.status === '降級').length
   const unknown = items.filter(i => i.status === '未知').length
@@ -72,7 +68,7 @@ export default async function Page() {
         <p role="status">
           <strong data-health={health}>{summary.join(locale==='en'?', ':'、') || t(rows.length>pinned ? '監測中的服務皆正常' : '尚無監測中的服務')}</strong>
           {pinned>0 && <span>{pinned}{t(' 項公告停機')}</span>}
-          {attention.length>0 && healthy.length>0 && <span>{healthy.length}{t(' 項正常')}</span>}
+          {healthy<items.length && healthy>0 && <span>{healthy}{t(' 項正常')}</span>}
         </p>
         {latest>0 && <small>{t('最後檢查')} {time} {t('（臺灣時間）')}</small>}
       </div>
