@@ -40,7 +40,7 @@ export default async function Page() {
       }))}
     }).replaceAll('<',String.fromCharCode(92)+'u003c')}} />
     <header>
-      <h1>TPCU 服務狀態</h1>
+      <h1>{title}</h1>
       <p role="status">{summary.join('、') || (rows.length ? '所有服務正常' : '尚無監測項目')}</p>
       {latest > 0 && <small>最後檢查 {time}</small>}
     </header>

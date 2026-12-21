@@ -1,4 +1,4 @@
-# TPCU 服務狀態（非官方）
+# 台北城市科技大學內部系統存取狀態
 
 AI-written, independent status page for campus services. Built with Next.js App Router, TypeScript, SQLite and a Node.js monitoring worker.
 
@@ -29,7 +29,9 @@ Set SITE_URL to the HTTPS origin without a trailing slash in the web process env
 
 ## Checks and feeds
 
-The [catalog](lib/services.ts) includes [campus IT services](https://cc.tpcu.edu.tw/p/412-1010-3767.php?Lang=zh-tw). One worker probes them directly every minute. The page shows 21 primary services and 24 hours of observations. Four additional legacy addresses are diagnostic checks only. A service without a recent sample becomes unknown after three minutes.
+Every minute, the worker checks each enabled address in [the service list](lib/services.ts), skipping services with a pinned shutdown. It checks the login pages, mail, library and other campus sites directly. The school’s IT directory is never fetched to discover services. The IT office homepage (cc.tpcu.edu.tw) has its own availability check.
+
+The public page shows 24 hours of history. Four alternate login addresses are tracked separately for diagnostics. If the last check is more than three minutes old, the page shows 未知.
 
 HTTP checks follow redirects and require a final 2xx within ten seconds. Certificate errors on the configured origin trigger a separate, credential-free diagnostic GET with certificate validation disabled for that request. A successful retry means degraded. This cannot authenticate the responding server or verify sign-in. Mail DNS checks MX records.
 
