@@ -1,23 +1,42 @@
 import { hourly } from '../lib/history'
 import type { Row } from '../lib/types'
+import './history.css'
 
 const clock = new Intl.DateTimeFormat('zh-TW', {
-  hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Taipei'
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei'
 })
 
-export default function History({row, now}:{row:Row, now:number}) {
-  const bins = hourly(row, now)
-  const labels = bins.map(b => {
-    const range = clock.format(b.from) + '–' + clock.format(b.to)
-    const counts = b.up + b.down + b.degraded ? `（正常 ${b.up} 次，降級 ${b.degraded} 次，異常 ${b.down} 次）` : ''
-    return range + ' ' + b.state + counts
+export default function History({row, now}: {row: Row; now: number}) {
+  const bins = hourly(row, now).map(bin => {
+    const range = clock.format(bin.from) + '–' + clock.format(bin.to)
+    const measured = bin.up + bin.down + bin.degraded > 0
+    const counts = measured ? `（正常 ${bin.up} 次，降級 ${bin.degraded} 次，異常 ${bin.down} 次）` : ''
+    return {...bin, range, measured, label: range + ' ' + bin.state + counts}
   })
-  return <details>
-    <summary aria-label={row.name + ' 過去 24 小時紀錄'}>
-      {bins.map((b,i) => <i key={i} data-state={b.state} title={labels[i]} />)}
+  const name = row.name + ' 過去 24 小時紀錄'
+  return <details className="history">
+    <summary aria-label={name}>
+      {bins.map((bin, i) => <i key={i} aria-hidden="true" data-state={bin.state} title={bin.label} />)}
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+        <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </summary>
-    <div className="hours">
-      {labels.toReversed().map(label => <div key={label}>{label}</div>)}
+    <div className="history-scroll" role="region" aria-label={name} tabIndex={0}>
+      <table aria-label={name + '（各時段檢查次數）'}>
+        <thead><tr>
+          <th scope="col">臺灣時間</th><th scope="col">狀態</th>
+          <th scope="col">正常</th><th scope="col">降級</th><th scope="col">異常</th>
+        </tr></thead>
+        <tbody>{bins.toReversed().map((bin, i) =>
+          <tr key={i}>
+            <th scope="row">{bin.range}</th>
+            <td><i aria-hidden="true" data-state={bin.state} />{bin.state}</td>
+            <td>{bin.measured ? bin.up : '—'}</td>
+            <td>{bin.measured ? bin.degraded : '—'}</td>
+            <td>{bin.measured ? bin.down : '—'}</td>
+          </tr>
+        )}</tbody>
+      </table>
     </div>
   </details>
 }

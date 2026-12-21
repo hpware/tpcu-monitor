@@ -1,0 +1,57 @@
+.history { display: contents }
+.history::details-content { grid-column: 1 / -1; min-width: 0 }
+.history > summary {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1;
+  grid-template-columns: repeat(24, minmax(0, 1fr)) 18px;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  margin: -7px 0;
+  list-style: none;
+  cursor: pointer;
+  color: #627185;
+}
+.history > summary::-webkit-details-marker { display: none }
+.history > summary svg { justify-self: end }
+.history[open] > summary svg { transform: rotate(180deg) }
+.history > summary i { display: block; height: 17px; border-radius: 2px }
+.history > summary i:hover { transform: scaleY(1.28) }
+.history > summary:focus-visible, .history-scroll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.history-scroll {
+  grid-column: 1 / -1;
+  min-width: 0;
+  max-height: 14rem;
+  overflow: auto;
+  margin: 12px 0 3px;
+  border-radius: 6px;
+  background: #f6f8fa;
+  color: #435266;
+}
+.history table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.history :is(th,td) { padding: 7px 10px; text-align: right }
+.history :is(th,td):nth-child(-n+2) { text-align: left }
+.history thead th { position: sticky; top: 0; background: #eaf0f4; font-weight: 600 }
+.history tbody th { font-weight: 400 }
+.history tbody tr + tr > * { border-top: 1px solid #e5eaef }
+.history td i { display: inline-block; width: 6px; height: 10px; border-radius: 2px; margin-right: 6px }
+@media (max-width: 600px) {
+  .history > summary { grid-column: 1 / -1; grid-row: 2; margin: 0 0 -9px }
+  .history > summary i { height: 13px }
+  .history :is(th,td) { padding: 7px 4px }
+  .history table { font-size: 12px }
+  .history td i { display: none }
+  .history-scroll { margin-top: 6px }
+}

@@ -1,7 +1,5 @@
 * { box-sizing: border-box }
 body { margin: 0; color: #20272f; background: white; font: 16px/1.55 system-ui, sans-serif }
-main { width: min(680px, 100% - 36px); margin: 48px auto }
-main > header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px }
 h1, h2, p, ul { margin: 0 }
 h1 { grid-column: 1/-1; font-size: 26px; letter-spacing: -.5px }
 small, footer, li p, h2 { color: #606a76; font-size: 14px }
@@ -9,58 +7,19 @@ section { margin-top: 30px }
 h2 { padding-bottom: 6px; font-weight: 600 }
 ul { padding: 0; list-style: none; border-top: 1px solid #ccd3da }
 li { padding: 11px 0; border-bottom: 1px solid #e6e9ed }
-.service, footer, form header { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 a { color: #1258ab; text-underline-offset: 3px }
-.service a { flex: 1; padding: 11px 0; margin: -11px 0; color: inherit; text-decoration-color: #a9b5c2 }
-.service a:hover { color: #1258ab; text-decoration-color: currentColor }
 li > small { display: block; margin-top: 4px }
-.status { display: flex; align-items: center; gap: 7px; flex: none; font-size: 14px; color: #06734e }
-.status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor }
-.status[data-state="未知"] { color: #606a76 }
-.status[data-state="異常"], .status[data-state="停機"], .err { color: #b72928 }
 li p { margin-top: 5px }
 footer { margin-top: 32px }
 button, input, select, textarea { font: inherit; color: inherit; background: white; border: 1px solid #ccd3da; border-radius: 5px; padding: 8px }
 button { cursor: pointer }
-footer > button, .icon-btn { border: none; padding-right: 0 }
-dialog { width: min(430px, 94vw); border: none; border-radius: 10px; color: #20272f; padding: 0 }
-dialog::backdrop { background: #15202c66 }
 form, label { display: grid; gap: 6px; min-width: 0 }
 form { padding: 20px; gap: 14px }
-form h2, .ghost-btn { display: flex; align-items: center; gap: 6px }
 input, select, textarea { width: 100%; min-width: 0 }
 form > button { background: #20272f; color: white }
 @media (max-width: 520px) {
-  main { margin: 24px auto }
-  main > header { grid-template-columns: 1fr; gap: 3px }
   section { margin-top: 22px }
 }
-.legend, .hours { color: #586574; font-size: 13px; margin-top: 12px }
-.legend div, .legend span { display: flex; align-items: center; gap: 5px }
-.legend div { flex-wrap: wrap; gap: 4px 12px; margin-top: 4px }
-.legend i, summary i { display: block; background: #dfe4ea; height: 15px; border-radius: 2px }
-.legend i { width: 9px; height: 11px }
-i[data-state="正常"] { background: #26966e }
-i[data-state="部分異常"] { background: #d79622 }
-i[data-state="異常"] { background: #d44343 }
-i[data-state="公告停機"] { background: #8c364e }
-.service { display: grid; grid-template-columns: minmax(0,1fr) 35% 4.8rem; gap: 0 18px }
-.status { justify-self: end; grid-column: 3; grid-row: 1 }
-details { display: contents }
-summary { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: repeat(24,1fr); gap: 2px; cursor: pointer; padding: 8px 0; margin: -4px 0; list-style: none }
-summary::-webkit-details-marker { display: none }
-summary:hover i, details[open] i { filter: brightness(.86) }
-.hours { grid-column: 1/-1; max-height: 180px; overflow: auto; line-height: 2; font-variant-numeric: tabular-nums }
-@media (max-width: 600px) {
-  .service { grid-template-columns: minmax(0,1fr) auto }
-  .status { grid-column: 2 }
-  summary { grid-column: 1/-1; grid-row: 2; margin: 4px 0 -7px }
-  summary i { height: 10px }
-}
-details::details-content { grid-column: 1/-1 }
-.status[data-state="降級"] { color: #925000 }
-i[data-state="降級"] { background: #da9416 }
-i[data-state="部分異常"] { background: #de6634 }
 .admin h1 { margin: 24px 0 }
 .admin form { padding: 12px 0 }
 .pick { display:flex; justify-content:space-between; gap:10px; width:100%; border:none; padding:5px 0; text-align:left }
@@ -73,8 +32,70 @@ footer nav { margin-left:auto; display:flex; gap:16px }
 footer nav a, footer nav button { padding:10px 0 }
 footer nav button { border:0; color:#1258ab; text-decoration:underline; text-underline-offset:3px }
 footer nav button:disabled { opacity:.6; cursor:wait }
-.admin details { display:block; margin: 12px 0 28px }
-.admin summary { display:list-item; list-style:disclosure-closed; color:#1258ab }
-.admin details[open] summary { list-style:disclosure-open }
 li, .admin p { overflow-wrap:anywhere }
 li > .restored { color:#06734e }
+.board {
+  width:min(820px, 100% - 48px);
+  margin:clamp(28px,5vw,64px) auto 32px;
+  color:#192d40;
+  font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.board h1,.overview,.overview p,.overview strong,.board h2,.legend,.legend div,.legend div span,.status,footer {
+  display:flex; align-items:center; gap:9px
+}
+.board h1 { font-size:clamp(19px,3.4vw,27px); letter-spacing:.01em; line-height:1.4; gap:12px; text-wrap:balance }
+.board h1 svg { color:#01796c; flex:none }
+.overview,.legend { flex-wrap:wrap; justify-content:space-between }
+.overview { margin-top:18px; padding:13px 16px; background:#f3f6f8; border-radius:9px }
+.overview p { flex-wrap:wrap; font-size:14px; color:#516479 }
+.overview strong { font-size:15px; font-weight:600; color:#1b3349 }
+.overview strong::before { content:""; width:9px; height:9px; border-radius:50%; background:#138061 }
+.overview [data-health="異常"]::before { background:#ce3b40 }
+.overview [data-health="降級"]::before { background:#ca8600 }
+.overview [data-health="未知"]::before { background:#687b8d }
+.overview p span { border-left:1px solid #c7d2dc; padding-left:10px }
+.legend { font-size:13px; margin:14px 0; color:#526479 }
+.legend div { gap:6px 13px; flex-wrap:wrap }
+.legend div span { gap:5px }
+.legend i { width:8px; height:11px; border-radius:2px }
+i[data-state="正常"] { background:#249778 }
+i[data-state="降級"] { background:#e8ad35 }
+i[data-state="部分異常"] { background:#e37132 }
+i[data-state="異常"] { background:#d84649 }
+i[data-state="公告停機"] { background:#875174 }
+i[data-state="無資料"] { background:#e1e7ed }
+.board h2 { font-size:16px; color:#283e52; padding-bottom:9px }
+.board h2 svg { color:#5c7186 }
+.board section { margin-top:28px; scroll-margin-top:20px }
+.board section ul { border-top-color:#cbd6de }
+.board section li { padding:13px 0; scroll-margin-top:20px }
+.board section li:target { background:#f2f7fb }
+.service { display:grid; grid-template-columns:minmax(0,1fr) 37% 5rem; align-items:center; column-gap:20px }
+.name { color:inherit; font-size:15px; font-weight:500 }
+a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
+.name svg { margin-left:5px; color:#677d91; vertical-align:-1px }
+.name:hover:is(a) { color:#1258ab; text-decoration:underline }
+.status { grid-column:3; grid-row:1; justify-self:end; border-radius:6px; padding:3px 8px; font-size:13px; font-weight:600; color:#086548; background:#e6f6ee }
+.status[data-state="降級"] { color:#835108; background:#fff2d4 }
+.status[data-state="異常"] { color:#ac282e; background:#fff0ef }
+.status[data-state="停機"] { color:#7a3f65; background:#f6edf4 }
+.status[data-state="未知"] { color:#536579; background:#eef2f6 }
+.board section li > small { font-size:13px }
+.board .disclaimer { line-height:1.8; font-size:13px }
+.board footer { gap:14px; border-top:1px solid #dde5ec; margin-top:16px; padding-top:12px }
+.board footer nav button { background:transparent }
+.board :focus-visible { outline:2px solid #1268b0; outline-offset:3px }
+@media(max-width:600px){
+  .board { width:calc(100% - 32px) }
+  .board h1 { gap:7px; font-size:clamp(17px,4.6vw,22px); letter-spacing:0 }
+  .board h1 svg { width:21px }
+  .overview { padding:10px 12px; gap:3px }
+  .overview small { font-size:12px }
+  .legend div { gap:4px 10px; font-size:12px }
+  .board section { margin-top:22px }
+  .service { grid-template-columns:minmax(0,1fr) auto; column-gap:10px }
+  .status { grid-column:2 }
+  .board footer { font-size:13px; gap:6px 12px }
+  .board footer > span { width:100% }
+}
