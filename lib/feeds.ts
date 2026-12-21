@@ -10,7 +10,7 @@ const groups=[2,2,2,2,2,3,1,3,3,4,4,4,3,3,3,5,5,5,3,5]
 const groupNames=['新校務系統','舊校務系統','學習服務','信箱','雜項','校園網站']
 
 export function feeds(){
-  const url=origin() || 'http://127.0.0.1:43178'
+  const url=origin() || 'http://127.0.0.1:'+(process.env.TPCU_PORT || '43178')
   const rows=snapshot(services.filter(s=>enabled(s.id)),true)
   const now=Date.now()
   const updatedAt=new Date(Math.max(0,...rows.flatMap(r=>[r.override?.since??0,r.history[0]?.at??0]))).toISOString()

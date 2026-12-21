@@ -4,6 +4,50 @@ AI-written, independent status page for campus services. Built with Next.js App 
 
 非監測台北城市科技大學校務系統、Moodle、電子郵件與圖書資源的連線狀態，每分鐘自動檢查。結果僅代表本監測站的觀測，不代表所有使用者的連線情況；實際服務狀態請以學校公告為準。
 
+## Use the GitHub Container Registry image
+
+Each push to main publishes the Linux AMD64 image to [GHCR](https://github.com/hpware/tpcu-monitor/pkgs/container/tpcu-monitor). Put the following line in the Compose `.env` file. To pin a release, replace `latest` with `sha-` followed by the full commit hash.
+
+```dotenv
+TPCU_IMAGE=ghcr.io/hpware/tpcu-monitor:latest
+```
+
+```sh
+docker compose pull web
+docker compose up -d --no-build --wait
+```
+
+Both services use the same image. Repeat these two commands to update. Omit TPCU_IMAGE when building locally.
+
+
+## Deploy with Docker Compose
+
+With Docker Engine and Compose v2 installed, run these commands from the repository root.
+
+```sh
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Open [the status page](http://127.0.0.1:43178). Only the web container publishes a port, bound to loopback. For public access, put an HTTPS reverse proxy on the host and set SITE_URL to the external origin. Compose reads optional settings from a local `.env` file.
+
+```dotenv
+TPCU_PORT=43178
+SITE_URL=
+OIDC_CLIENT_ID=tpcu-monitor
+ALLOW_INDEXING=false
+```
+
+Use a different TPCU_PORT if 43178 is occupied. Run the same Compose command after changing settings or pulling updates. The worker and web server use one image and share a named volume at `/data`. A fresh volume starts with no local check history. Keep one worker per database and stop any previous worker before switching over.
+
+```sh
+docker compose logs --tail=50 web worker
+docker compose down
+```
+
+Stopping with `down` preserves the named volume. Adding `-v` deletes the database. The web health check reads the current status endpoint. The worker health check verifies that a collection cycle has finished within three minutes, even when individual services are down.
+
+
 ## Run locally
 
 Use Node 26, pnpm and OpenSSL for the TLS tests. Run one worker and one web process on the same host, from the same directory. Alternatively export the same absolute DATA_DIR in both shells. Persist the SQLite directory across deployments.

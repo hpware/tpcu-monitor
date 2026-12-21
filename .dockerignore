@@ -1,0 +1,10 @@
+**
+!package.json
+!pnpm-lock.yaml
+!tsconfig.json
+!next.config.mjs
+!worker.ts
+!app/
+!app/**
+!lib/
+!lib/**
