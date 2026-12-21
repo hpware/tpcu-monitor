@@ -14,7 +14,9 @@ services:
     environment:
       SITE_URL: ${SITE_URL:-}
       TPCU_PORT: ${TPCU_PORT:-43178}
-      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-tpcu-monitor}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       ALLOW_INDEXING: ${ALLOW_INDEXING:-false}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/status/current.json').then(r=>{if(!r.ok)process.exit(1)})"]

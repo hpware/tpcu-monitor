@@ -12,6 +12,9 @@ import {PUT, DELETE, PATCH} from '../app/api/admin/route.ts'
 import {overridden, snapshot, saveSample} from '../lib/store.ts'
 import {services} from '../lib/services.ts'
 
+process.env.OIDC_ISSUER="https://identity.example/application/o/test/"
+process.env.OIDC_CLIENT_ID="monitor-test"
+process.env.OIDC_CLIENT_SECRET="test-only"
 const token = issue(60)
 const post = 'https://aao.tpcu.edu.tw/p/406-1016-90579,r113.php?Lang=zh-tw'
 function request(source=post, auth:string=token) {

@@ -26,7 +26,7 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-Open [the status page](http://127.0.0.1:43178). Only the web container publishes a port, bound to loopback. For public access, put an HTTPS reverse proxy on the host and set SITE_URL to the external origin. See [.env.example](.env.example) for all settings. Leave `TPCU_IMAGE` blank when using `--build`.
+Open [the status page](http://127.0.0.1:43178). The web container publishes a port on all host interfaces by default. For public access, put an HTTPS reverse proxy on the host and set SITE_URL to the external origin. See [.env.example](.env.example) for all settings. Leave `TPCU_IMAGE` blank when using `--build`.
 
 Use a different TPCU_PORT if 43178 is occupied. Run the same Compose command after changing settings or pulling updates. The worker and web server use one image and share a named volume at `/data`. A fresh volume starts with no local check history. Keep one worker per database and stop any previous worker before switching over.
 
@@ -53,9 +53,18 @@ pnpm worker
 
 ## Administration
 
-Until SITE_URL is set, admin writes are disabled. Serve behind HTTPS. Configure an Authentik public OAuth2/OIDC provider with application slug and client ID tpcu-monitor, authorization code flow, PKCE S256, per-provider issuer and an asymmetric signing key. Use a strict redirect URI equal to your HTTPS origin followed by /admin/callback. Include openid and profile scope mappings with the groups claim. Assign authorized users to tpcu-monitor-admins and restrict application access to this group.
+Use a **confidential** OpenID Connect client with authorization code flow, PKCE S256, HTTP Basic client authentication and an asymmetric signing key. Public clients without a secret are no longer supported. Set all four values in the web server environment or the Compose `.env` file.
 
-Set SITE_URL to the HTTPS origin without a trailing slash in the web process environment. Set OIDC_CLIENT_ID if it differs from the default. Restart the web process. Sessions last up to an hour and end sooner when the ID token expires. Use the footer 登入 link to sign in. Signed-out visits to /admin redirect to /. Search indexing is off unless SITE_URL is set and ALLOW_INDEXING=true.
+| Setting | Value |
+| --- | --- |
+| `SITE_URL` | Public HTTPS origin without a trailing slash |
+| `OIDC_ISSUER` | Exact HTTPS issuer from the discovery document, including any path and trailing slash |
+| `OIDC_CLIENT_ID` | Client ID assigned by your provider |
+| `OIDC_CLIENT_SECRET` | Matching secret, used only by the web server |
+
+For Authentik, select the per-provider issuer mode. Register the exact redirect URI `<SITE_URL>/admin/callback`. Include the openid and profile scope mappings with the groups claim. Restrict access to members of `tpcu-monitor-admins`. Keep the secret out of Git and browser settings.
+
+Recreate the Compose web container after updating configuration with `docker compose up -d --no-build --force-recreate web`. Missing settings disable admin access while the status page stays public. Sessions last up to an hour and end sooner when the ID token expires. Use the footer 登入 link to sign in. Signed-out visits to /admin redirect to /. Search indexing is off unless SITE_URL is set and ALLOW_INDEXING=true.
 
 * Disable a service to stop probes and hide it from public results and feeds. Re-enable it to restore it.
 * Pin a shutdown with a reason and a verified school announcement. The server checks the HTTPS hostname and path. The pin suspends checks until cleared. The [Moodle notice](https://aao.tpcu.edu.tw/p/406-1016-90579,r113.php?Lang=zh-tw) is seeded once.

@@ -1,14 +1,15 @@
 import * as oidc from 'openid-client'
 import {NextResponse} from 'next/server'
 import {origin,options} from '../../../lib/session'
-import {provider} from '../../../lib/oidc'
+import {oidcSettings,provider} from '../../../lib/oidc'
 
 export async function POST(req:Request){
   const site=origin()
-  if(!site) return NextResponse.json({error:'尚未設定單一登入。'},{status:503})
+  const settings=oidcSettings()
+  if(!site || !settings) return NextResponse.json({error:'尚未設定單一登入。'},{status:503})
   if(req.headers.get('origin')!==site) return NextResponse.json({error:'請從本站登入。'},{status:403})
   try {
-    const config=await provider()
+    const config=await provider(settings)
     const verifier=oidc.randomPKCECodeVerifier()
     const state=oidc.randomState()
     const nonce=oidc.randomNonce()

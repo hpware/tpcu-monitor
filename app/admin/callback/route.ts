@@ -1,11 +1,12 @@
 import * as oidc from 'openid-client'
 import {NextResponse, type NextRequest} from 'next/server'
 import {allowed,origin,issue,cookieName,options} from '../../../lib/session'
-import {provider} from '../../../lib/oidc'
+import {oidcSettings,provider} from '../../../lib/oidc'
 
 export async function GET(req:NextRequest){
   const site=origin()
-  if(!site) return new Response(null,{status:303,headers:{Location:'/'}})
+  const settings=oidcSettings()
+  if(!site || !settings) return new Response(null,{status:303,headers:{Location:'/'}})
   const finish=(error?:'login'|'group')=>{
     const res=NextResponse.redirect(site+(error?'/':'/admin'),303)
     if(error) res.cookies.set('__Host-login-notice',error,{...options,httpOnly:false,maxAge:30})
@@ -16,7 +17,7 @@ export async function GET(req:NextRequest){
   try {
     const {state,nonce,verifier}=JSON.parse(req.cookies.get('__Host-flow')?.value || '{}')
     if(![state,nonce,verifier].every(v=>typeof v==='string' && v.length>=32)) return finish('login')
-    const config=await provider()
+    const config=await provider(settings)
     const tokens=await oidc.authorizationCodeGrant(config,new URL(site+'/admin/callback'+req.nextUrl.search),{
       expectedState:state,expectedNonce:nonce,pkceCodeVerifier:verifier,idTokenExpected:true
     })
