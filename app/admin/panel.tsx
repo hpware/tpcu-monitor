@@ -1,3 +1,6 @@
+import {translator,translateError} from '../../lib/i18n'
+import {getLocale} from '../../lib/locale'
+import Language from '../language'
 import Sidebar from './sidebar'
 import {cookies} from 'next/headers'
 import {notFound,redirect} from 'next/navigation'
@@ -18,6 +21,8 @@ const sections=[
 ]
 export default async function Panel({section}:{section:string}){
   if(!valid((await cookies()).get(cookieName)?.value)) redirect('/')
+  const locale=await getLocale()
+  const t=translator(locale)
   const current=sections.find(s=>s.id===section)
   if(!current) notFound()
   const alerts=notices()
@@ -31,33 +36,34 @@ export default async function Panel({section}:{section:string}){
   const issues=rows.filter(r=>r.enabled && r.status!=='正常')
   return <div className="console">
     <Toaster theme="dark" position="bottom-left"/>
-    <Sidebar>
-      <header><h1>TPCU 監測管理</h1></header>
+    <Sidebar menuLabel={t('管理選單')}>
+      <header><h1>{t('TPCU 監測管理')}</h1></header>
       <nav>{[...new Set(sections.map(s=>s.group))].map(group=><div key={group}>
-        <h2>{group}</h2>
+        <h2>{t(group)}</h2>
         {sections.filter(s=>s.group===group).map(s=>
-          <a key={s.id} href={'/admin/'+s.id} aria-current={section===s.id?'page':undefined}><s.icon size={17}/>{s.label}</a>
+          <a key={s.id} href={'/admin/'+s.id} aria-current={section===s.id?'page':undefined}><s.icon size={17}/>{t(s.label)}</a>
         )}
       </div>)}</nav>
       <div className="exit">
-        <a href="/"><ExternalLink size={17}/>服務狀態</a>
-        <form method="post" action="/admin/logout"><button><LogOut size={17}/>登出</button></form>
+        <Language locale={locale}/>
+        <a href="/"><ExternalLink size={17}/>{t('服務狀態')}</a>
+        <form method="post" action="/admin/logout"><button><LogOut size={17}/>{t('登出')}</button></form>
       </div>
     </Sidebar>
     <main className="admin">
-      <h1>{current.label}</h1>
+      <h1>{t(current.label)}</h1>
       {section==='dashboard' && <>
         <div className="glance">{['正常','降級','異常','未知','公告停機','已停用'].map(label=>
-          <div key={label} data-health={label}>{label}<strong>{rows.filter(r=>r.status===label).length}</strong></div>
+          <div key={label} data-health={label}>{t(label)}<strong>{rows.filter(r=>r.status===label).length}</strong></div>
         )}</div>
-        <h2>需留意的服務</h2>
-        {latest>0 && <small>最後檢查 {new Date(latest).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}（臺灣時間）</small>}
-        {issues.length===0 ? <p>{rows.some(r=>r.enabled)?'所有監測服務正常':'尚未啟用監測'}</p> :
-          <ul>{issues.map(r=><li key={r.id}><a href={'/admin/services#'+r.id}>{r.name}</a> · {r.status}
-          <small>{r.notice?.reason ?? (r.status==='未知'?'尚無近期檢查結果':r.error)}</small></li>)}</ul>}
+        <h2>{t('需留意的服務')}</h2>
+        {latest>0 && <small>{t('最後檢查')} {new Date(latest).toLocaleString(locale,{timeZone:'Asia/Taipei'})} {t('（臺灣時間）')}</small>}
+        {issues.length===0 ? <p>{t(rows.some(r=>r.enabled)?'所有監測服務正常':'尚未啟用監測')}</p> :
+          <ul>{issues.map(r=><li key={r.id}><a href={'/admin/services#'+r.id}>{t(r.name)}</a> · {t(r.status)}
+          <small>{r.notice?t(r.notice.reason):r.status==='未知'?t('尚無近期檢查結果'):translateError(t,r.error)}</small></li>)}</ul>}
       </>}
-      {section==='services' && <Manager rows={rows}/>}
-      {(section==='new'||section==='notices') && <Notices create={section==='new'} rows={alerts}/>}
+      {section==='services' && <Manager locale={locale} rows={rows}/>}
+      {(section==='new'||section==='notices') && <Notices locale={locale} create={section==='new'} rows={alerts}/>}
     </main>
   </div>
 }

@@ -111,3 +111,13 @@ a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
   .board .overview small { font-size:13px }
   .board .name { line-height:1.5 }
 }
+.heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px }
+.heading .language { display:flex; align-items:center; gap:6px; padding:8px 10px; color:#27465d; font-size:14px; margin-left:auto }
+.heading .language:hover { background:#f3f6f8 }
+:lang(en).board .service { grid-template-columns:minmax(0,1fr) 33% 8rem }
+:lang(en).board .status { white-space:normal; text-align:center }
+@media(max-width:600px){
+  :lang(en).board .service { grid-template-columns:minmax(0,1fr) minmax(0,6.75rem) }
+  .heading .language { min-height:40px }
+  .board .heading h1 { flex:1 1 300px }
+}

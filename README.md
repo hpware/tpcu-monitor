@@ -46,4 +46,8 @@ A successful verified check returns the service to normal without a separate rec
 
 ## Credits
 
-Howard defined the requirements and reviewed the design. The initial UI was developed with Claude Opus 5.5, HTTP monitoring with Muse Ember 1.1, and the original admin API with DeepSeek V4.1 Flash 1214. Later revisions and integration were AI-assisted. The original status page used [OpenStatus](https://github.com/openstatusHQ/openstatus).
+Howard defined the requirements and reviewed the design. The initial UI was developed with Claude Opus 5.5, HTTP monitoring with Muse Ember 1.1, and the original admin API with DeepSeek V4.1 Flash 1214. English translations were generated with Gemini 4 Neon via AGY. Later revisions and integration were AI-assisted. The original status page used [OpenStatus](https://github.com/openstatusHQ/openstatus).
+
+## Languages
+
+Traditional Chinese is the default. Use the language button on the status page or in the admin sidebar to switch to English. The preference stays in a first-party cookie for one year. Taiwan time applies in both languages. User-entered notices remain in their original language. The OpenStatus-compatible feeds keep their existing language and format.
