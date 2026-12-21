@@ -1,0 +1,78 @@
+import {mkdtempSync,rmSync} from "node:fs"
+import {tmpdir} from "node:os"
+import {after as cleanup} from "node:test"
+const dir=mkdtempSync(tmpdir()+"/tpcu-test-")
+process.env.DATA_DIR=dir
+cleanup(()=>rmSync(dir,{recursive:true,force:true}))
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {issue,revoke,cookieName,allowed} from '../lib/session.ts'
+import {execFileSync} from 'node:child_process'
+import {PUT, DELETE, PATCH} from '../app/api/admin/route.ts'
+import {overridden, snapshot, saveSample} from '../lib/store.ts'
+import {services} from '../lib/services.ts'
+
+const token = issue(60)
+const post = 'https://aao.tpcu.edu.tw/p/406-1016-90579,r113.php?Lang=zh-tw'
+function request(source=post, auth:string=token) {
+  return new Request('http://localhost/api/admin',{method:'PUT',headers:{cookie:cookieName+'='+auth,origin:'https://monitor.example'},
+    body:JSON.stringify({id:'newmoodle',reason:'test',source})})
+}
+test('Admin authorization, school source, persistent pin and removal', async ()=>{
+  delete process.env.SITE_URL
+  assert.equal((await PUT(request())).status,401)
+  process.env.SITE_URL='https://monitor.example'
+  assert.equal(allowed(['tpcu-monitor-admins']),true)
+  assert.equal(allowed(['users']),false)
+  const bad=request(); bad.headers.set('origin','https://other.example')
+  assert.equal((await PUT(bad)).status,401)
+  assert.equal((await DELETE(request(post,'wrong'))).status,401)
+  assert.equal(overridden('newmoodle')?.source,post)
+  for(const url of ['http://cc.tpcu.edu.tw/p','https://tpcu.edu.tw.invalid/p','https://fake@cc.tpcu.edu.tw/p','https://cc.tpcu.edu.tw/']){
+    assert.equal((await PUT(request(url))).status,400)
+  }
+  assert.equal((await PUT(request())).status,200)
+  saveSample('newmoodle',{at:Date.now(),up:true,ms:2})
+  assert.equal(snapshot(services).find(s=>s.id==='newmoodle')?.override?.reason,'test')
+  assert.equal((await DELETE(request())).status,200)
+  execFileSync(process.execPath,['--input-type=module','-e',"import {overridden} from './lib/store.ts'; if(overridden('newmoodle')) process.exit(1)"])
+  revoke(token)
+  assert.equal((await PUT(request())).status,401)
+})
+
+import {POST,DELETE as removeNotice} from '../app/api/admin/notices/route.ts'
+import {parseRow} from '../lib/notices.ts'
+import {feeds,xml} from '../lib/feeds.ts'
+import {notices} from '../lib/store.ts'
+test('disable checks, publish and remove a tab-separated notice, preserve feed IDs',async()=>{
+  process.env.SITE_URL='https://monitor.example'
+  const key=issue(60)
+  function send(body:unknown){
+    return new Request('https://monitor.example/api/admin',{method:'POST',headers:{origin:'https://monitor.example',cookie:cookieName+'='+key},body:JSON.stringify(body)})
+  }
+  assert.equal((await PATCH(send({id:'sw',enabled:false}))).status,200)
+  assert.ok(!feeds().json.monitors.some(m=>m.id===7))
+  await PATCH(send({id:'sw',enabled:true}))
+  assert.equal(new Set(feeds().json.monitors.map(m=>m.id)).size,services.length)
+  assert.ok(feeds().json.monitors.every(m=>m.id>0))
+  const row=parseRow('TEST\t192.0.2.1\t2026-12-10 18:40\tContact admin\tBlocked\t \t \t[A & B]')
+  assert.equal((await POST(send({...row,ip:'bad'}))).status,400)
+  assert.equal((await POST(send(row))).status,201)
+  assert.match(xml(feeds(),false),/A &amp; B/)
+  assert.equal((await removeNotice(send({id:notices()[0].id}))).status,204)
+  assert.equal(notices().length,0)
+})
+
+test('recovery requires verified success and fires once per transition',()=>{
+  const now=Date.now()
+  saveSample('sw',{up:false,at:now-5000,ms:15})
+  saveSample('sw',{up:true,degraded:true,at:now-4000,ms:15})
+  const resolved=()=>feeds().json.statusReports.filter(r=>r.status==='resolved' && r.monitors.includes(7))
+  assert.equal(resolved().length,0)
+  saveSample('sw',{up:true,at:now-3000,ms:15})
+  saveSample('sw',{up:true,at:now-2000,ms:15})
+  assert.equal(resolved().length,1)
+  assert.match(xml(feeds(),true),/已恢復正常/)
+  assert.ok(!feeds().summary.incidents.some(i=>i.status==='resolved'))
+  assert.equal(parseRow('LIB\t120.102.7.123').host,'iVideo')
+})

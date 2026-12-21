@@ -1,0 +1,43 @@
+# TPCU 服務狀態（非官方）
+
+AI-written, independent status page for campus services. Built with Next.js App Router, TypeScript, SQLite and a Node.js monitoring worker.
+
+非監測台北城市科技大學校務系統、Moodle、電子郵件與圖書資源的連線狀態，每分鐘自動檢查。結果僅代表本監測站的觀測，不代表所有使用者的連線情況；實際服務狀態請以學校公告為準。
+
+## Run locally
+
+Use Node 26, pnpm and OpenSSL for the TLS tests. Run one worker and one web process on the same host, from the same directory. Alternatively export the same absolute DATA_DIR in both shells. Persist the SQLite directory across deployments.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+pnpm build
+pnpm start -H 127.0.0.1 -p 43178
+# In a second terminal
+pnpm worker
+```
+
+## Administration
+
+Until SITE_URL is set, admin writes are disabled. Serve behind HTTPS. Configure an Authentik public OAuth2/OIDC provider on sso2.yhw.tw with application slug and client ID tpcu-monitor, authorization code flow, PKCE S256, per-provider issuer and an asymmetric signing key. Use a strict redirect URI equal to your HTTPS origin followed by /admin/callback. Include openid and profile scope mappings with the groups claim. Assign authorized users to tpcu-monitor-admins and restrict application access to this group.
+
+Set SITE_URL to the HTTPS origin without a trailing slash in the web process environment. Set OIDC_CLIENT_ID if it differs from the default. Restart the web process. Sessions last up to an hour and end sooner when the ID token expires. Use /admin to sign in. Search indexing is off unless SITE_URL is set and ALLOW_INDEXING=true.
+
+* Disable a service to stop probes and hide it from public results and feeds. Re-enable it to restore it.
+* Pin a shutdown with a reason and a verified school announcement. The server checks the HTTPS hostname and path. The pin suspends checks until cleared. The [Moodle notice](https://aao.tpcu.edu.tw/p/406-1016-90579,r113.php?Lang=zh-tw) is seeded once.
+* Review security notices before publishing. All fields including the IP become public. Paste one tab-separated row with host, IP, Taiwan date and time, action, reason and notice text. These records never initiate network requests.
+
+## Checks and feeds
+
+The [catalog](lib/services.ts) includes [campus IT services](https://cc.tpcu.edu.tw/p/412-1010-3767.php?Lang=zh-tw). One worker probes them directly every minute. The page shows 21 primary services and 24 hours of observations. Four additional legacy addresses are diagnostic checks only. A service without a recent sample becomes unknown after three minutes.
+
+HTTP checks follow redirects and require a final 2xx within ten seconds. Certificate errors on the configured origin trigger a separate, credential-free diagnostic GET with certificate validation disabled for that request. A successful retry means degraded. This cannot authenticate the responding server or verify sign-in. Mail DNS checks MX records.
+
+OpenStatus-compatible output is built locally. Existing subscribers must use this instance's origin. No historical data is imported.
+
+* /feed/rss and /feed/atom list active notices.
+* /feed/json includes monitors, groups and reports.
+* /api/status/summary.json, /api/status/current.json and /api/status/incidents.json expose summary, current state and open incidents.
+* /api/status returns raw observations including the diagnostic addresses. A degraded sample has up and degraded set to true.
+
+After a failed or degraded check, the first fully verified success displays 已恢復正常 for one hour. Feeds include the recovery for 24 hours. Clearing an outage announcement also waits for a successful probe.

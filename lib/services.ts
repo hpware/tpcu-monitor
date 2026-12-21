@@ -1,0 +1,30 @@
+import type {Service} from './types.ts'
+
+const catalog: [string,string,string,string][] = [
+  ['sw','新校務資訊系統','校務行政','sw.tpcu.edu.tw/YB2K/B2KPortal/Login.aspx'],
+  ['siw','舊校務資訊系統','校務行政','siw.tpcu.edu.tw/tsint/index_main.jsp'],
+  ['www','學校首頁','校園網站','www.tpcu.edu.tw/'],
+  ['cc','圖資處資訊服務','校園網站','cc.tpcu.edu.tw/'],
+  ['aao','教務處','校園網站','aao.tpcu.edu.tw/'],
+  ['sao','學生事務處','校園網站','sao.tpcu.edu.tw/'],
+  ['lis','圖書資源','校園網站','lis.tpcu.edu.tw/'],
+  ["71","校務主機 1","舊校務節點","71.tpcu.edu.tw/tsint/index_main.jsp"],
+  ["proxy2","校務反代 (副2)","舊校務節點","120.102.62.132/tsint/index_main.jsp"],
+  ["77","校務反代 (3與4號主機)","舊校務節點","77.tpcu.edu.tw/tsint/index_main.jsp"],
+  ["tnd","校務反代 (副)","舊校務節點","tnd.tpcu.edu.tw/tsint/index_main.jsp"],
+  ["newmoodle","Moodle 線上學習平台","學習資源","newmoodle.tpcu.edu.tw/"],
+  ["liveabc","LiveABC","學習資源","liveabc.tpcu.edu.tw/"],
+  ["easytest","EasyTest","學習資源","easytest.tpcu.edu.tw/"],
+  ["mail","信箱服務 (網頁)","帳號與郵件","mail.tpcu.edu.tw/"],
+  ["mg","信箱服務 (MailGate)","帳號與郵件","mg.tpcu.edu.tw/"],
+  ["mx","信箱 DNS 狀態","帳號與郵件","tpcu.edu.tw"],
+  ["cwt","CWT全民中檢主機 1","學習資源","cwt.tpcu.edu.tw/login.aspx?ReturnUrl=%2f"],
+  ["liberis","電子資源整合查詢系統","學習資源","liberis.tpcu.edu.tw/tpcuhyint/index.jsp"],
+  ["ivideo","iVideo 影音串流服務系統","學習資源","ivideo.tpcu.edu.tw/index.aspx?S=0"],
+  ["nmt","網管組 KMS 網頁","校園網路","nmt.tpcu.edu.tw/modules/kms/index-kms.php"],
+  ["cld","skytek 行事曆主機 1","校務行政","cld.tpcu.edu.tw/skytek311/activity-2.asp"],
+  ["pd","pd 查詢密碼","帳號與郵件","pd.tpcu.edu.tw/webform/PWQuery/PWQuery.aspx"],
+  ["libwebpac","圖書館館藏查詢","學習資源","libwebpac.tpcu.edu.tw/webpac/search.cfm"],
+  ["speedtest","校園網路測速","校園網路","speedtest.tpcu.edu.tw/"],
+]
+export const services: Service[] = catalog.map(([id,name,group,host])=>({id,name,group,url:'https://'+host}))

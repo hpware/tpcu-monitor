@@ -1,0 +1,32 @@
+import * as oidc from 'openid-client'
+import {NextResponse, type NextRequest} from 'next/server'
+import {allowed,origin,issue,cookieName,options} from '../../../lib/session'
+import {provider} from '../../../lib/oidc'
+
+export async function GET(req:NextRequest){
+  const site=origin()
+  if(!site) return new Response(null,{status:503})
+  const finish=(suffix:string)=>{
+    const res=NextResponse.redirect(site+'/admin'+suffix,303)
+    res.cookies.set('__Host-flow','',{...options,maxAge:0})
+    res.headers.set('Referrer-Policy','no-referrer')
+    return res
+  }
+  try {
+    const {state,nonce,verifier}=JSON.parse(req.cookies.get('__Host-flow')?.value || '{}')
+    if(![state,nonce,verifier].every(v=>typeof v==='string' && v.length>=32)) return finish('?error=login')
+    const config=await provider()
+    const tokens=await oidc.authorizationCodeGrant(config,new URL(site+'/admin/callback'+req.nextUrl.search),{
+      expectedState:state,expectedNonce:nonce,pkceCodeVerifier:verifier,idTokenExpected:true
+    })
+    const claims=tokens.claims()
+    if(!claims) return finish('?error=login')
+    const groups=claims.groups ?? (await oidc.fetchUserInfo(config,tokens.access_token,claims.sub)).groups
+    if(!allowed(groups)) return finish('?error=group')
+    const maxAge=Math.min(3600,claims.exp-Math.floor(Date.now()/1000))
+    if(maxAge<=0) return finish('?error=login')
+    const res=finish('')
+    res.cookies.set(cookieName,issue(maxAge),{...options,maxAge})
+    return res
+  } catch {return finish('?error=login')}
+}
