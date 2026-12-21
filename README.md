@@ -19,7 +19,7 @@ pnpm worker
 
 ## Administration
 
-Until SITE_URL is set, admin writes are disabled. Serve behind HTTPS. Configure an Authentik public OAuth2/OIDC provider on sso2.yhw.tw with application slug and client ID tpcu-monitor, authorization code flow, PKCE S256, per-provider issuer and an asymmetric signing key. Use a strict redirect URI equal to your HTTPS origin followed by /admin/callback. Include openid and profile scope mappings with the groups claim. Assign authorized users to tpcu-monitor-admins and restrict application access to this group.
+Until SITE_URL is set, admin writes are disabled. Serve behind HTTPS. Configure an Authentik public OAuth2/OIDC provider with application slug and client ID tpcu-monitor, authorization code flow, PKCE S256, per-provider issuer and an asymmetric signing key. Use a strict redirect URI equal to your HTTPS origin followed by /admin/callback. Include openid and profile scope mappings with the groups claim. Assign authorized users to tpcu-monitor-admins and restrict application access to this group.
 
 Set SITE_URL to the HTTPS origin without a trailing slash in the web process environment. Set OIDC_CLIENT_ID if it differs from the default. Restart the web process. Sessions last up to an hour and end sooner when the ID token expires. Use the footer 登入 link to sign in. Signed-out visits to /admin redirect to /. Search indexing is off unless SITE_URL is set and ALLOW_INDEXING=true.
 
