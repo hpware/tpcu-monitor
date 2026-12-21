@@ -17,7 +17,7 @@ export function feeds(){
   const monitors=rows.map(r=>{
     const last=r.history[0]
     const status=r.override?'error':!last || now-last.at>180000?'unknown':last.degraded?'degraded':last.up?'success':'error'
-    return {id:ids.indexOf(r.id)+1,name:r.name,description:r.override?.reason || last?.error || new URL(r.url).hostname,status}
+    return {id:ids.indexOf(r.id)+1,name:r.name,description:r.override?.kind==='blocked'?'公告封鎖 · '+r.override.reason:r.override?.reason || last?.error || new URL(r.url).hostname,status}
   })
   const pageComponents=monitors.map(({id,name,description},order)=>({
     id:componentIds[id-1]??id,name,description,monitorId:id,order,groupId:groups[id-1]??6,groupOrder:groups[id-1]??6
@@ -27,7 +27,7 @@ export function feeds(){
     if(!r.override) return []
     const date=new Date(r.override.since).toISOString()
     const id=r.id==='newmoodle'?1:r.override.since
-    return [{id,title:r.name+' · '+r.override.reason,updatedAt:date,status:'investigating',monitors:[monitors[i].id],
+    return [{id,title:r.name+' · '+(r.override.kind==='blocked'?'公告封鎖 · ':'')+r.override.reason,updatedAt:date,status:'investigating',monitors:[monitors[i].id],
       pageComponents:[pageComponents[i].id],statusReportUpdates:[{id,status:'investigating',message:r.override.source,date,updatedAt:date}]}]
   }).concat(notices().flatMap(n=>{
     const index=rows.findIndex(r=>r.id===n.serviceId)

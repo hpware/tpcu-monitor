@@ -17,6 +17,7 @@ export function db() {
     );
     CREATE TABLE IF NOT EXISTS overrides (id TEXT PRIMARY KEY, value TEXT);
     CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, expires INTEGER);
+    CREATE TABLE IF NOT EXISTS placement (id INTEGER PRIMARY KEY, revision INTEGER, layout TEXT);
     CREATE TABLE IF NOT EXISTS disabled (id TEXT PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS resumed (id TEXT PRIMARY KEY, at INTEGER);
     CREATE TABLE IF NOT EXISTS notices (id INTEGER PRIMARY KEY AUTOINCREMENT, host TEXT, ip TEXT, time TEXT, action TEXT, reason TEXT, detail TEXT);

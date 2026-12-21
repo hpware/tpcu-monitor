@@ -8,6 +8,8 @@
   "部分異常": "Partial",
   "異常": "Down",
   "停機": "Offline",
+  "公告封鎖": "Blocked",
+  " 項公告封鎖": " blocked by notice",
   "公告停機": "Offline",
   "無資料": "No data",
   "未知": "Unknown",

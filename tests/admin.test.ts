@@ -104,3 +104,46 @@ test('legacy school reports retain their content and only the known iVideo addre
     rmSync(legacyDir,{recursive:true,force:true})
   }
 })
+
+import {placement,arranged,hidden} from '../lib/placement.ts'
+import {PUT as saveLayout} from '../app/api/admin/layout/route.ts'
+import {hourly} from '../lib/history.ts'
+
+test('layout saves every service once, preserves checks and rejects stale edits',async()=>{
+  process.env.SITE_URL='https://monitor.example'
+  const auth=issue(120)
+  const save=(layout:unknown,key=auth)=>saveLayout(new Request('https://monitor.example/api/admin/layout',{
+    method:'PUT',headers:{cookie:cookieName+'='+key,origin:'https://monitor.example'},body:JSON.stringify(layout)
+  }))
+  const layout=placement()
+  assert.equal(layout.sections.at(-1)?.name,hidden)
+  assert.equal((await save(layout,'wrong')).status,401)
+  assert.equal((await save({...layout,sections:[]})).status,400)
+  layout.sections[0].ids.push('sw')
+  assert.equal((await save(layout)).status,400)
+  layout.sections[0].ids.pop()
+  layout.sections[0].ids=layout.sections[0].ids.filter(id=>id!=='sw')
+  layout.sections.unshift({name:'常用服務',ids:['sw']})
+  assert.equal((await save(layout)).status,204)
+  assert.equal((await save(layout)).status,409)
+  assert.equal(arranged()[0].group,'常用服務')
+  assert.equal(arranged().length,services.length)
+  assert.equal(feeds().json.monitors.find(m=>m.id===7)?.name,'新校務資訊系統')
+  execFileSync(process.execPath,['--input-type=module','-e',"import {arranged} from './lib/placement.ts'; if(arranged()[0].group!=='常用服務')process.exit(1)"])
+})
+
+test('blocked announcements have a distinct status and clear like shutdowns',async()=>{
+  process.env.SITE_URL='https://monitor.example'
+  const key=issue(120)
+  const send=(kind:string)=>new Request('https://monitor.example/api/admin',{method:'PUT',
+    headers:{cookie:cookieName+'='+key,origin:'https://monitor.example'},
+    body:JSON.stringify({id:'sw',kind,reason:'test',source:post})})
+  assert.equal((await PUT(send('other'))).status,400)
+  assert.equal((await PUT(send('blocked'))).status,200)
+  const override=overridden('sw')
+  assert.equal(override?.kind,'blocked')
+  assert.equal(hourly({history:[],override},Date.now()).at(-1)?.state,'公告封鎖')
+  assert.match(xml(feeds(),false),/公告封鎖/)
+  assert.equal((await DELETE(send('blocked'))).status,200)
+  assert.equal(overridden('sw'),null)
+})

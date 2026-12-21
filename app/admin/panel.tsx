@@ -6,7 +6,8 @@ import {Toaster} from 'sonner'
 import {cookieName,valid} from '../../lib/session'
 import {enabled,notices,snapshot} from '../../lib/store'
 import {services} from '../../lib/services'
-import Manager from './manager'
+import LayoutEditor from './layout-editor'
+import {arranged,placement,hidden} from '../../lib/placement'
 import {Status,states,tone} from './components/status'
 import {Button} from './components/ui/button'
 import {Badge} from './components/ui/badge'
@@ -25,11 +26,12 @@ export default async function Panel({section}:{section:string}){
   const current=sections.find(s=>s.id===section)
   if(!current) notFound()
   const reports=notices()
-  const rows=snapshot(services,true).map(row=>{
+  const layout=placement()
+  const rows=snapshot(arranged(layout.sections),true).map(row=>{
     const last=row.history[0]
     const active=enabled(row.id)
-    const status:typeof states[number]=!active?'已停用':row.override?'公告停機':!last || Date.now()-last.at>180000?'未知':last.degraded?'降級':last.up?'正常':'異常'
-    return {at:last?.at,id:row.id,name:row.name,group:row.group,enabled:active,notice:row.override,reported:reports.some(n=>n.serviceId===row.id),status,error:last?.error}
+    const status:typeof states[number]=!active?'已停用':row.override?(row.override.kind==='blocked'?'公告封鎖':'公告停機'):!last || Date.now()-last.at>180000?'未知':last.degraded?'降級':last.up?'正常':'異常'
+    return {at:last?.at,id:row.id,name:row.name,group:row.group===hidden?'不在狀態頁顯示':row.group,enabled:active,notice:row.override,reported:reports.some(n=>n.serviceId===row.id),status,error:last?.error}
   })
   const latest=Math.max(0,...rows.filter(r=>r.enabled).map(r=>r.at??0))
   const issues=rows.filter(r=>r.enabled && r.status!=='正常').sort((a,b)=>states.indexOf(a.status)-states.indexOf(b.status))
@@ -50,10 +52,10 @@ export default async function Panel({section}:{section:string}){
       </header>
       {section==='dashboard' && <div className="grid gap-6">
         <Card className="gap-0 py-0">
-          <dl className="grid grid-cols-3 divide-x divide-y sm:grid-cols-6 sm:divide-y-0 [&>div:nth-child(3)]:border-r-0 sm:[&>div:nth-child(3)]:border-r">
+          <dl className="grid grid-cols-3 lg:grid-cols-7">
             {states.map(label=>{
               const count=rows.filter(r=>r.status===label).length
-              return <div key={label} className="px-4 py-3.5">
+              return <div key={label} className="px-2 py-3.5 sm:px-3">
                 <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className={cn('size-1.5 rounded-full',tone[label].dot)}/>{label}</dt>
                 <dd className={cn('mt-1 text-2xl font-semibold',count===0 && 'text-muted-foreground/50')}>{count}</dd>
               </div>
@@ -78,7 +80,7 @@ export default async function Panel({section}:{section:string}){
           </CardContent>
         </Card>
       </div>}
-      {section==='services' && <Manager rows={rows} reports={reports}/>}
+      {section==='services' && <LayoutEditor layout={layout} rows={rows} reports={reports} defaults={[...new Set(services.map(s=>s.group))]}/>}
     </main>
     <Toaster richColors position="bottom-left"/>
   </div>

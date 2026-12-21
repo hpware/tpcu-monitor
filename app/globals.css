@@ -120,3 +120,6 @@ a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
 .board footer nav form { padding:0 }
 .school-report { margin-top:4px; font-size:14px; color:#47596b }
 .school-report summary { cursor:pointer; color:#1258ab }
+i[data-state="公告封鎖"] { background:#c25b15 }
+.status[data-state="公告封鎖"] { color:#903609; background:#fff0e2 }
+.board h2 { overflow-wrap:anywhere }

@@ -1,12 +1,12 @@
 import {Activity, ArrowUpRight, BookOpen, Building2, Globe, Mail, Network, type LucideIcon} from 'lucide-react'
 import {cookies} from 'next/headers'
-import {cookieName,valid} from '../../lib/session'
+import {cookieName,valid,origin} from '../../lib/session'
 import {pageLocale,type PageProps} from '../../lib/locale'
 import {translator,translateError} from '../../lib/i18n'
 import Language from '../language'
 import { title, disclaimer } from '../../lib/site'
 import History from '../history'
-import { services } from '../../lib/services'
+import { arranged,hidden } from '../../lib/placement'
 import { enabled, snapshot, notices } from '../../lib/store'
 import Footer from '../footer'
 
@@ -19,13 +19,15 @@ const icons:Record<string,LucideIcon> = {
 export default async function Page({params}:PageProps) {
   const locale=await pageLocale(params)
   const t=translator(locale)
+  const site=origin()
+  const canonical=site?site+'/'+(locale==='zh-TW'?'zh':locale):undefined
   const loggedIn=valid((await cookies()).get(cookieName)?.value)
-  const rows = snapshot(services.filter(service => enabled(service.id) && service.group !== '舊校務節點'))
+  const rows = snapshot(arranged().filter(service => enabled(service.id) && service.group !== hidden))
   const now = Date.now()
   const alerts=notices()
   const items = rows.map(row => {
     const last = row.history.at(-1)
-    const status = row.override ? '停機' : !last || now - last.at > 180000 ? '未知' : last.degraded ? '降級' : last.up ? '正常' : '異常'
+    const status = row.override ? (row.override.kind==='blocked'?'公告封鎖':'停機') : !last || now - last.at > 180000 ? '未知' : last.degraded ? '降級' : last.up ? '正常' : '異常'
     return { row, last, status }
   })
   const latest = Math.max(...items.map(i => i.last?.at ?? 0))
@@ -34,27 +36,30 @@ export default async function Page({params}:PageProps) {
   })
   const healthy = items.filter(i => i.status === '正常').length
   const sections = [...new Set(items.map(i => i.row.group))].map(group => ({
-    group, icon: icons[group] ?? Globe, entries: items.filter(i => i.row.group === group)
+    group, icon: Object.hasOwn(icons,group) ? icons[group] : Globe, entries: items.filter(i => i.row.group === group)
   }))
   const down = items.filter(i => i.status === '異常').length
   const degraded = items.filter(i => i.status === '降級').length
   const unknown = items.filter(i => i.status === '未知').length
+  const blocked=items.filter(i=>i.status==='公告封鎖').length
   const pinned = items.filter(i => i.status === '停機').length
   const summary = [down && down+t(' 項連線異常'), degraded && degraded+t(' 項憑證異常'), unknown && unknown+t(' 項狀態未知')].filter(Boolean)
-  const health = down ? '異常' : degraded ? '降級' : unknown || pinned===rows.length ? '未知' : '正常'
+  const health = down ? '異常' : degraded ? '降級' : unknown || pinned+blocked===rows.length ? '未知' : '正常'
   return <main className="board">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
-      '@context':'https://schema.org','@type':'WebPage',name:t(title),inLanguage:locale,description:t(disclaimer),
+      '@context':'https://schema.org','@type':'WebPage',name:t(title),url:canonical,inLanguage:locale,description:t('臺北城市科技大學非官方連線監測。查看校務系統、電子郵件與學習資源近 24 小時的檢查結果及停機公告。'),
+      ...(site && {relatedLink:[site+'/feed/rss',site+'/api/status/summary.json']}),
       dateModified:latest ? new Date(latest).toISOString() : undefined,
       mainEntity:{'@type':'ItemList',itemListElement:items.map(({row,status},i)=>({
-        '@type':'ListItem',position:i+1,name:t(row.name)+' · '+t(status)
+        '@type':'ListItem',position:i+1,name:t(row.name)+' · '+t(status==='停機'?'公告停機':status),url:canonical && canonical+'#service-'+row.id
       }))}
     }).replaceAll('<',String.fromCharCode(92)+'u003c')}} />
     <header>
       <div className="heading"><h1><Activity aria-hidden="true" size={27}/><span>{t(title)}</span></h1><Language locale={locale}/></div>
       <div className="overview">
         <p role="status">
-          <strong data-health={health}>{summary.join(locale!=='zh-TW'?', ':'、') || t(rows.length>pinned ? '監測中的服務皆正常' : '尚無監測中的服務')}</strong>
+          <strong data-health={health}>{summary.join(locale!=='zh-TW'?', ':'、') || t(rows.length>pinned+blocked ? '監測中的服務皆正常' : '尚無監測中的服務')}</strong>
+          {blocked>0 && <span>{blocked}{t(' 項公告封鎖')}</span>}
           {pinned>0 && <span>{pinned}{t(' 項公告停機')}</span>}
           {healthy<items.length && healthy>0 && <span>{healthy}{t(' 項正常')}</span>}
         </p>
@@ -63,7 +68,7 @@ export default async function Page({params}:PageProps) {
     </header>
     <div className="legend">
       <span>{t('近 24 小時，每格 1 小時。點選查看紀錄。')}</span>
-      <div>{['正常','降級','部分異常','異常','公告停機','無資料'].map(s=><span key={s}><i data-state={s}/>{t(s)}</span>)}</div>
+      <div>{['正常','降級','部分異常','異常','公告停機',...(blocked?['公告封鎖']:[]),'無資料'].map(s=><span key={s}><i data-state={s}/>{t(s)}</span>)}</div>
     </div>
     {sections.map(({group,icon:Icon,entries}) =>
       <section key={group}>

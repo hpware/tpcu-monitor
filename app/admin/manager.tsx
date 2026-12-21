@@ -89,14 +89,15 @@ export default function Manager({rows,reports}:{rows:Entry[];reports:Notice[]}){
               <Button variant="outline" size="sm" className="h-9" disabled={busy}>連結</Button>
             </form>}
           </Block>}
-          {row.enabled && <Block title="公告停機">
+          {row.enabled && <Block title="停機與封鎖公告">
             <form className="grid gap-3" onSubmit={e=>{e.preventDefault();void update(row,'PUT',Object.fromEntries(new FormData(e.currentTarget)))}}>
-              <div className="grid gap-2"><Label htmlFor={row.id+'-reason'}>停機原因</Label><Textarea id={row.id+'-reason'} required rows={3} maxLength={500} name="reason" defaultValue={row.notice?.reason} className="bg-card"/></div>
+              <label className="grid gap-2 text-sm">公告類型<select name="kind" defaultValue={row.notice?.kind??"offline"} className="h-9 w-full rounded-md border bg-card px-3"><option value="offline">公告停機</option><option value="blocked">公告封鎖</option></select></label>
+              <div className="grid gap-2"><Label htmlFor={row.id+'-reason'}>公告原因</Label><Textarea id={row.id+'-reason'} required rows={3} maxLength={500} name="reason" defaultValue={row.notice?.reason} className="bg-card"/></div>
               <div className="grid gap-2"><Label htmlFor={row.id+'-source'}>學校公告網址</Label><Input id={row.id+'-source'} required type="url" name="source" placeholder="https://" defaultValue={row.notice?.source} className="bg-card"/></div>
               <div className="flex flex-wrap items-center justify-end gap-2">
-                <p className="mr-auto text-xs text-muted-foreground">公告會持續顯示，直到手動解除。</p>
+                <p className="mr-auto text-xs text-muted-foreground">兩種公告都會暫停監測，直到手動解除。</p>
                 {row.notice && <Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive" disabled={busy} onClick={()=>update(row,'DELETE')}>解除公告並恢復檢查</Button>}
-                <Button size="sm" disabled={busy}>{row.notice?'更新公告':'發布停機公告'}</Button>
+                <Button size="sm" disabled={busy}>{row.notice?'更新公告':'發布公告'}</Button>
               </div>
             </form>
           </Block>}

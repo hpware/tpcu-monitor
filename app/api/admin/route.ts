@@ -73,7 +73,8 @@ export async function PUT(request: Request): Promise<Response> {
     return json(400, { error: 'Source must be an https tpcu.edu.tw announcement URL with a path and no credentials' });
   }
 
-  const override: Override = { reason, source: body.source.trim(), since: Date.now() };
+  if(body.kind!==undefined && body.kind!=='offline' && body.kind!=='blocked') return json(400,{error:'Invalid notice type'})
+  const override: Override = { kind:body.kind==='blocked'?'blocked':'offline', reason, source: body.source.trim(), since: Date.now() };
   setOverride(body.id, override);
   return json(200, { id: body.id, override });
 }

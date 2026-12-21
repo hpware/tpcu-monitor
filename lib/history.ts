@@ -15,7 +15,7 @@ export function hourly({history, override}: Pick<Row, 'history' | 'override'>, n
   }
   return bins.map(bin => {
     const stopped = override && (override.since < bin.to || (bin.to === now && override.since === now))
-    const state = stopped ? '公告停機' : bin.down ? (bin.up || bin.degraded ? '部分異常' : '異常') : bin.degraded ? '降級' : bin.up ? '正常' : '無資料'
+    const state = stopped ? (override?.kind==='blocked'?'公告封鎖':'公告停機') : bin.down ? (bin.up || bin.degraded ? '部分異常' : '異常') : bin.degraded ? '降級' : bin.up ? '正常' : '無資料'
     return {...bin, state}
   })
 }
