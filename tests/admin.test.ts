@@ -63,7 +63,7 @@ test('disable checks, publish and remove a tab-separated notice, preserve feed I
   assert.equal(notices().length,0)
 })
 
-test('recovery requires verified success and fires once per transition',()=>{
+test('healthy checks return to normal without a separate notification',()=>{
   const now=Date.now()
   saveSample('sw',{up:false,at:now-5000,ms:15})
   saveSample('sw',{up:true,degraded:true,at:now-4000,ms:15})
@@ -71,8 +71,8 @@ test('recovery requires verified success and fires once per transition',()=>{
   assert.equal(resolved().length,0)
   saveSample('sw',{up:true,at:now-3000,ms:15})
   saveSample('sw',{up:true,at:now-2000,ms:15})
-  assert.equal(resolved().length,1)
-  assert.match(xml(feeds(),true),/已恢復正常/)
+  assert.equal(resolved().length,0)
+  assert.equal(feeds().json.monitors.find(m=>m.id===7)?.status,'success')
   assert.ok(!feeds().summary.incidents.some(i=>i.status==='resolved'))
   assert.equal(parseRow('LIB\t120.102.7.123').host,'iVideo')
 })

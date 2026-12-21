@@ -4,7 +4,7 @@ import {cookieName,valid} from '../lib/session'
 import { title, disclaimer } from '../lib/site'
 import History from './history'
 import { services } from '../lib/services'
-import { enabled, snapshot, notices, recoveries } from '../lib/store'
+import { enabled, snapshot, notices } from '../lib/store'
 import Footer from './footer'
 
 export const dynamic = 'force-dynamic'
@@ -28,7 +28,6 @@ export default async function Page() {
   const rows = snapshot(services.filter(service => enabled(service.id) && service.group !== '舊校務節點'))
   const now = Date.now()
   const alerts=notices()
-  const restored=recoveries().filter(e=>now-e.at<3600000)
   const items = rows.map(row => {
     const last = row.history.at(-1)
     const status = row.override ? '停機' : !last || now - last.at > 180000 ? '未知' : last.degraded ? '降級' : last.up ? '正常' : '異常'
@@ -86,7 +85,6 @@ export default async function Page() {
             <span className="status" data-state={status}>{status === '異常' && last?.error === '連線逾時' ? '連線逾時' : status === '停機' ? '公告停機' : status}</span>
             <History row={row} now={now} />
           </div>
-          {status === "正常" && restored.some(e=>e.id===row.id) && <small className="restored">已恢復正常</small>}
           {status === '未知' && <small>{last ? '超過 3 分鐘沒有新的檢查結果。' : '尚未取得檢查結果。'}</small>}
           {(status === '異常' || status === '降級') && last && <small>
             {explain(status,last.error)} <time dateTime={new Date(last.at).toISOString()}>（{clock.format(last.at)} 檢查）</time>

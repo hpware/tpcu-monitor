@@ -1,4 +1,4 @@
-import {enabled,snapshot,notices,recoveries} from './store.ts'
+import {enabled,snapshot,notices} from './store.ts'
 import {services} from './services.ts'
 import {origin} from './session.ts'
 import {title,disclaimer} from './site.ts'
@@ -34,13 +34,6 @@ export function feeds(){
     const id=1000000+n.id
     return {id,title:[n.host,n.ip,n.reason,n.action,n.detail].join(' · '),updatedAt:date,status:'investigating',monitors:[],pageComponents:[],
       statusReportUpdates:[{id,status:'investigating',message:url+'/#notice-'+n.id,date,updatedAt:date}]}
-  })).concat(recoveries().flatMap(e=>{
-    const i=rows.findIndex(r=>r.id===e.id)
-    if(i<0) return []
-    const date=new Date(e.at).toISOString()
-    const id=2000000+e.event
-    return [{id,title:rows[i].name+' 已恢復正常',updatedAt:date,status:'resolved',monitors:[monitors[i].id],
-      pageComponents:[pageComponents[i].id],statusReportUpdates:[{id,status:'resolved',message:url+'/#service-'+e.id,date,updatedAt:date}]}]
   })).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))
   const status=monitors.some(m=>m.status==='error')?'error':monitors.some(m=>m.status==='degraded')?'degraded':
     !monitors.length || monitors.some(m=>m.status==='unknown')?'unknown':'success'

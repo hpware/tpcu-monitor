@@ -33,7 +33,6 @@ footer nav a, footer nav button { padding:10px 0 }
 footer nav button { border:0; color:#1258ab; text-decoration:underline; text-underline-offset:3px }
 footer nav button:disabled { opacity:.6; cursor:wait }
 li, .admin p { overflow-wrap:anywhere }
-li > .restored { color:#06734e }
 .board {
   width:min(820px, 100% - 48px);
   margin:clamp(28px,5vw,64px) auto 32px;
@@ -102,7 +101,6 @@ a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
 .board .name { font-size:16px }
 .board .status { font-size:14px; white-space:nowrap }
 .board section li > small, .board section li p { font-size:14px; line-height:1.65; color:#47596b }
-.board section li > small.restored { color:#06734e }
 .board section li time { white-space:nowrap }
 .board .overview p { row-gap:4px }
 .board .overview strong { flex-wrap:nowrap }

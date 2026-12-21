@@ -42,7 +42,7 @@ OpenStatus-compatible output is built locally. Existing subscribers must use thi
 * /api/status/summary.json, /api/status/current.json and /api/status/incidents.json expose summary, current state and open incidents.
 * /api/status returns raw observations including the diagnostic addresses. A degraded sample has up and degraded set to true.
 
-After a failed or degraded check, the first fully verified success displays 已恢復正常 for one hour. Feeds include the recovery for 24 hours. Clearing an outage announcement also waits for a successful probe.
+A successful verified check returns the service to normal without a separate recovery notification. The history still shows earlier failures.
 
 ## Credits
 
