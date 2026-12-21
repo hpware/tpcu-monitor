@@ -6,13 +6,10 @@ AI-written, independent status page for campus services. Built with Next.js App 
 
 ## Use the GitHub Container Registry image
 
-Each push to main publishes the Linux AMD64 image to [GHCR](https://github.com/hpware/tpcu-monitor/pkgs/container/tpcu-monitor). Put the following line in the Compose `.env` file. To pin a release, replace `latest` with `sha-` followed by the full commit hash.
-
-```dotenv
-TPCU_IMAGE=ghcr.io/hpware/tpcu-monitor:latest
-```
+Each push to main publishes the Linux AMD64 image to [GHCR](https://github.com/hpware/tpcu-monitor/pkgs/container/tpcu-monitor). Copy [the configuration template](.env.example) next to [compose.yaml](compose.yaml) as `.env` on first use. Edit it before starting. To pin a release, replace `latest` with `sha-` followed by the full commit hash.
 
 ```sh
+cp -n .env.example .env
 docker compose pull web
 docker compose up -d --no-build --wait
 ```
@@ -29,14 +26,7 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-Open [the status page](http://127.0.0.1:43178). Only the web container publishes a port, bound to loopback. For public access, put an HTTPS reverse proxy on the host and set SITE_URL to the external origin. Compose reads optional settings from a local `.env` file.
-
-```dotenv
-TPCU_PORT=43178
-SITE_URL=
-OIDC_CLIENT_ID=tpcu-monitor
-ALLOW_INDEXING=false
-```
+Open [the status page](http://127.0.0.1:43178). Only the web container publishes a port, bound to loopback. For public access, put an HTTPS reverse proxy on the host and set SITE_URL to the external origin. See [.env.example](.env.example) for all settings. Leave `TPCU_IMAGE` blank when using `--build`.
 
 Use a different TPCU_PORT if 43178 is occupied. Run the same Compose command after changing settings or pulling updates. The worker and web server use one image and share a named volume at `/data`. A fresh volume starts with no local check history. Keep one worker per database and stop any previous worker before switching over.
 
