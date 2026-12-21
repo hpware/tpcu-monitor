@@ -1,0 +1,50 @@
+.console { min-height:100vh; background:#192833; color:#f7f7f7; color-scheme:dark }
+.console aside { position:fixed; inset:0 auto 0 0; width:250px; display:flex; flex-direction:column; padding:24px; overflow:auto; background:#121e26; border-right:1px solid #393939 }
+.console aside header { margin-bottom:20px }
+.console aside nav > div, .console .exit { padding:16px 0; border-top:1px solid #444 }
+.console .exit { margin-top:auto }
+.console aside a,.console aside button { display:flex; align-items:center; gap:10px; width:100%; background:#233744; border:0; border-left:3px solid transparent; padding:12px 16px; margin:5px 0; color:white; font-size:15px; text-decoration:none; border-radius:4px }
+.console aside :is(a,button):hover { background:#454545 }
+.console aside a[aria-current] { color:#70d9c5; border-color:currentColor; background:#213c40 }
+.console aside form { display:block; padding:0 }
+.console .admin { margin:0 0 0 250px; width:calc(100% - 250px); padding:32px 40px 64px; max-width:1200px }
+.console .admin h1 { margin:0 0 24px; padding-bottom:12px; border-bottom:1px solid #555 }
+.console h2 { font-size:16px; color:#eee }
+.console small { color:#c6c6c6 }
+.console ul,.console li { border-color:#263c49 }
+.console li:target { outline:1px solid #70d9c5; scroll-margin:24px }
+.console li > small { display:block }
+.console .glance { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:12px; margin:20px 0 32px }
+.console .glance div { border-radius:7px; padding:14px; background:#263c49; text-align:center; font-size:14px; color:#ddd }
+.console .glance strong { display:block; color:white; font-size:24px; font-variant-numeric:tabular-nums }
+.console main a { color:#8de0cf }
+.console main :is(input,textarea,button) { background:#1c303d; color:white; border-color:#606060 }
+.console main .pick { background:transparent; padding:8px }
+.console main .pick:hover,.console .editor { background:#213642 }
+.console main form { max-width:680px }
+.console main form button:not([type=button]) { background:#70d9c5; color:#102434; font-weight:600 }
+.console main button:disabled { opacity:.6 }
+.console main section > p { padding:12px 0; border-bottom:1px solid #555 }
+@media(max-width:760px){
+  .console aside { position:static; width:100%; padding:16px; border:0 }
+  .console aside header,.console aside nav,.console .exit,.console aside nav > div { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0; padding:0; border:0 }
+  .console aside header { justify-content:space-between; margin-bottom:12px }
+  .console aside h2 { display:none }
+  .console aside :is(a,button) { width:auto; padding:10px; margin:3px 0; font-size:14px }
+  .console .admin { width:100%; margin:0; padding:20px 16px }
+}
+.console aside .menu { display:none }
+.console .glance div { border-top:3px solid #82929c }
+.console .glance [data-health="正常"] { border-color:#70d9c5 }
+.console .glance [data-health="降級"] { border-color:#ffc462 }
+.console .glance [data-health="異常"] { border-color:#ff867e }
+.console main :is(li,p,small) { overflow-wrap:anywhere }
+.console main h2 + small { display:block; margin-bottom:16px }
+@media(max-width:760px){
+  .console aside .menu { display:flex; position:absolute; right:16px; top:10px; padding:12px }
+  .console aside header { min-height:34px; margin:0; padding-right:52px }
+  .console aside header h1 { font-size:20px }
+  .console aside:not(.expanded) :is(nav,.exit) { display:none }
+  .console aside nav { margin-top:16px }
+  .console aside :is(a,button) { min-height:44px }
+}

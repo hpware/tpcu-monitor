@@ -1,30 +1,30 @@
 'use client'
-import {useState} from 'react'
+import {toast} from 'sonner'
+import {useEffect,useState} from 'react'
 import {useRouter} from 'next/navigation'
 import type {Override} from '../../lib/types'
-type Entry={id:string;name:string;group:string;enabled:boolean;notice:Override|null}
+type Entry={status:string;id:string;name:string;group:string;enabled:boolean;notice:Override|null}
 
 export default function Manager({rows}:{rows:Entry[]}){
   const router=useRouter()
   const [selected,setSelected]=useState('')
+  useEffect(()=>{ const focusRow=()=>setSelected(location.hash.slice(1)); focusRow(); window.addEventListener('hashchange',focusRow); return ()=>window.removeEventListener('hashchange',focusRow) },[])
   const [busy,setBusy]=useState(false)
-  const [message,setMessage]=useState('')
   async function update(row:Entry, method:'PUT'|'DELETE'|'PATCH',fields:Record<string,unknown>={}){
     setBusy(true)
     try {
       const res=await fetch('/api/admin',{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id,...fields})})
-      if(!res.ok){setMessage(res.status===401?'登入已逾時，請重新登入。':'請填寫原因與學校 HTTPS 公告網址。');return}
+      if(!res.ok){toast.error(res.status===401?'登入已逾時，請重新登入。':'請填寫原因與學校 HTTPS 公告網址。');return}
       router.refresh()
       setSelected('')
-      setMessage(row.name+' 已更新')
-    } catch {setMessage('儲存失敗，請再試一次。')}
+      toast.success(row.name+' 已更新')
+    } catch {toast.error('儲存失敗，請再試一次。')}
     finally {setBusy(false)}
   }
   return <>
-    <p role="status">{message}</p>
-    <ul>{rows.map(row=><li key={row.id}>
-      <button className="pick" aria-expanded={selected===row.id} disabled={busy} onClick={()=>{setSelected(selected===row.id?'':row.id);setMessage('')}}>
-        {row.name}<small>{!row.enabled?'已停用':row.notice?'公告停機':'監測中'} {selected===row.id?'−':'＋'}</small>
+    <ul>{rows.map(row=><li key={row.id} id={row.id}>
+      <button className="pick" aria-expanded={selected===row.id} disabled={busy} onClick={()=>{setSelected(selected===row.id?'':row.id);}}>
+        {row.name}<small>{row.status} {selected===row.id?'−':'＋'}</small>
       </button>
       {selected===row.id && <div className="editor">
         <small>{row.group} · 停用後將停止檢查，並從狀態頁與訂閱移除。</small>

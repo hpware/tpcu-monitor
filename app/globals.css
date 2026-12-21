@@ -70,7 +70,9 @@ i[data-state="部分異常"] { background: #de6634 }
 .disclaimer { font-size:14px; color:#606a76; margin-top:30px }
 footer { flex-wrap:wrap; justify-content:flex-start }
 footer nav { margin-left:auto; display:flex; gap:16px }
-footer nav a { padding:10px 0 }
+footer nav a, footer nav button { padding:10px 0 }
+footer nav button { border:0; color:#1258ab; text-decoration:underline; text-underline-offset:3px }
+footer nav button:disabled { opacity:.6; cursor:wait }
 .admin details { display:block; margin: 12px 0 28px }
 .admin summary { display:list-item; list-style:disclosure-closed; color:#1258ab }
 .admin details[open] summary { list-style:disclosure-open }

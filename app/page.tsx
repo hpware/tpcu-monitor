@@ -8,9 +8,8 @@ import Footer from './footer'
 
 export const dynamic = 'force-dynamic'
 
-export default async function Page({searchParams}:{searchParams:Promise<{error?:string}>}) {
+export default async function Page() {
   const loggedIn=valid((await cookies()).get(cookieName)?.value)
-  const {error}=await searchParams
   const rows = snapshot(services.filter(service => enabled(service.id) && service.group !== '舊校務節點'))
   const now = Date.now()
   const alerts=notices()
@@ -45,7 +44,6 @@ export default async function Page({searchParams}:{searchParams:Promise<{error?:
       <p role="status">{summary.join('、') || (rows.length ? '所有服務正常' : '尚無監測項目')}</p>
       {latest > 0 && <small>最後檢查 {time}</small>}
     </header>
-    {error && <p className="disclaimer" role="alert">{error==='setup'?'尚未設定單一登入。':error==='group'?'此帳號沒有管理權限。':'登入失敗，請稍後再試。'} <a href="/">關閉</a></p>}
     <div className="legend">本站監測 · 近 24 小時 · 每格 1 小時，點選查看紀錄<div>{["正常","降級","部分異常","異常","公告停機","無資料"].map(s => <span key={s}><i data-state={s} />{s}</span>)}</div></div>
     {alerts.length>0 && <section><h2>資安通報</h2><ul>{alerts.map(n=><li key={n.id} id={'notice-'+n.id}>
       <strong>{n.host} · {n.ip}</strong> <small>{n.time.replace('T',' ')}（臺灣時間）</small>
