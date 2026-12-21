@@ -35,7 +35,7 @@ export default async function Panel({section}:{section:string}){
   const latest=Math.max(0,...rows.filter(r=>r.enabled).map(r=>r.at??0))
   const issues=rows.filter(r=>r.enabled && r.status!=='正常')
   return <div className="console">
-    <Toaster theme="dark" position="bottom-left"/>
+    <Toaster richColors theme="dark" position="bottom-left"/>
     <Sidebar menuLabel={t('管理選單')}>
       <header><h1>{t('TPCU 監測管理')}</h1></header>
       <nav>{[...new Set(sections.map(s=>s.group))].map(group=><div key={group}>

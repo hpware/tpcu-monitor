@@ -9,7 +9,7 @@ export async function POST(req:Request){
   if(!site || !settings) return NextResponse.json({error:'尚未設定單一登入。'},{status:503})
   if(req.headers.get('origin')!==site) return NextResponse.json({error:'請從本站登入。'},{status:403})
   try {
-    const config=await provider(settings)
+    const {client:config}=await provider(settings)
     const verifier=oidc.randomPKCECodeVerifier()
     const state=oidc.randomState()
     const nonce=oidc.randomNonce()

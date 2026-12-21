@@ -5,7 +5,9 @@ import {useEffect, useState} from 'react'
 import {useRouter} from 'next/navigation'
 import {Toaster, toast} from 'sonner'
 
-const failure = '登入失敗，請稍後再試。'
+import {loginNotices,type LoginNotice} from '../lib/login-notice'
+
+const failure=loginNotices.login
 
 export default function Footer({loggedIn,locale}:{loggedIn:boolean;locale:Locale}){
   const t=translator(locale)
@@ -14,10 +16,10 @@ export default function Footer({loggedIn,locale}:{loggedIn:boolean;locale:Locale
 
   useEffect(()=>{
     // Only the external OIDC round trip needs a one-time notification.
-    const notice=document.cookie.match(/(?:^|;\s*)__Host-login-notice=(group|login)(?:;|$)/)?.[1]
-    if(notice){
+    const notice=document.cookie.match(/(?:^|;\s*)__Host-login-notice=([a-z]+)(?:;|$)/)?.[1]
+    if(notice && Object.hasOwn(loginNotices,notice)){
       document.cookie='__Host-login-notice=; Max-Age=0; Path=/; Secure; SameSite=Lax'
-      toast.error(t(notice==='group'?'此帳號沒有管理權限。':failure))
+      toast.error(t(loginNotices[notice as LoginNotice]))
     }
     const timer=setInterval(()=>router.refresh(),60000)
     return ()=>clearInterval(timer)
@@ -41,7 +43,7 @@ export default function Footer({loggedIn,locale}:{loggedIn:boolean;locale:Locale
   }
 
   return <footer>
-    <Toaster position="bottom-left" />
+    <Toaster richColors position="bottom-left" />
     <span>{t('非官方監測 · 每分鐘更新')}</span>
     <a href="/feed/rss">RSS</a>
     <a href="/feed/json">JSON</a>

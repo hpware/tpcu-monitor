@@ -53,7 +53,7 @@ pnpm worker
 
 ## Administration
 
-Use a **confidential** OpenID Connect client with authorization code flow, PKCE S256, HTTP Basic client authentication and an asymmetric signing key. Public clients without a secret are no longer supported. Set all four values in the web server environment or the Compose `.env` file.
+Use a **confidential** OpenID Connect client with authorization code flow, PKCE S256, HTTP Basic client authentication and RS256 signing. If discovery advertises only HS256, the monitor verifies the ID token with the client secret instead. Public clients without a secret are no longer supported. Set all four values in the web server environment or the Compose `.env` file.
 
 | Setting | Value |
 | --- | --- |
