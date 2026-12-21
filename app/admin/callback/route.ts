@@ -5,9 +5,9 @@ import {provider} from '../../../lib/oidc'
 
 export async function GET(req:NextRequest){
   const site=origin()
-  if(!site) return new Response(null,{status:503})
+  if(!site) return new Response(null,{status:303,headers:{Location:'/'}})
   const finish=(suffix:string)=>{
-    const res=NextResponse.redirect(site+'/admin'+suffix,303)
+    const res=NextResponse.redirect(site+(suffix?'/'+suffix:'/admin'),303)
     res.cookies.set('__Host-flow','',{...options,maxAge:0})
     res.headers.set('Referrer-Policy','no-referrer')
     return res
