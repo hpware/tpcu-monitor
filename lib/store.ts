@@ -22,6 +22,17 @@ export function db() {
     CREATE TABLE IF NOT EXISTS notices (id INTEGER PRIMARY KEY AUTOINCREMENT, host TEXT, ip TEXT, time TEXT, action TEXT, reason TEXT, detail TEXT);
   `)
   if (!sql.prepare("PRAGMA table_info(samples)").all().some(c=>c.name==="error")) sql.exec("ALTER TABLE samples ADD COLUMN error TEXT")
+  sql.exec('BEGIN IMMEDIATE')
+  try {
+    if(!sql.prepare('PRAGMA table_info(notices)').all().some(c=>c.name==='serviceId')){
+      sql.exec("ALTER TABLE notices ADD COLUMN serviceId TEXT; UPDATE notices SET serviceId='ivideo' WHERE ip='120.102.7.123' AND id=(SELECT MAX(id) FROM notices WHERE ip='120.102.7.123')")
+    }
+    sql.exec('CREATE UNIQUE INDEX IF NOT EXISTS one_report_per_service ON notices(serviceId); COMMIT')
+  } catch(error) {
+    sql.exec('ROLLBACK')
+    sql.close()
+    throw error
+  }
   // Clearing an override keeps a NULL row so this seed never replaces an admin decision.
   sql.prepare('INSERT OR IGNORE INTO overrides VALUES (?,?)').run('newmoodle', JSON.stringify({
     since: Date.parse('2026-11-19T00:00:00+08:00'),

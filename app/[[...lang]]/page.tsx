@@ -65,7 +65,6 @@ export default async function Page({params}:PageProps) {
       <span>{t('近 24 小時，每格 1 小時。點選查看紀錄。')}</span>
       <div>{['正常','降級','部分異常','異常','公告停機','無資料'].map(s=><span key={s}><i data-state={s}/>{t(s)}</span>)}</div>
     </div>
-    {alerts.length>0 && <a className="notice-link" href="#reports">{t('資安通報')} ({alerts.length})</a>}
     {sections.map(({group,icon:Icon,entries}) =>
       <section key={group}>
       <h2><Icon size={17} aria-hidden="true"/>{t(group)}</h2>
@@ -79,14 +78,18 @@ export default async function Page({params}:PageProps) {
           {status === '未知' && <small>{t(last ? '超過 3 分鐘沒有新的檢查結果。' : '尚未取得檢查結果。')}</small>}
           {(status === '異常' || status === '降級') && last?.error && last.error !== '連線逾時' &&
             <small>{translateError(t,last.error)}</small>}
+          {alerts.filter(n=>n.serviceId===row.id).map(n=>n.detail ?
+            <details className="school-report" id={'notice-'+n.id} key={n.id}>
+              <summary>{t('學校已通報')}</summary>
+              <p>{n.time.replace('T',' ')} · {n.host} · {n.ip}</p>
+              <p>{n.reason} · {n.action}</p><p>{n.detail}</p>
+            </details> :
+            <small id={'notice-'+n.id} key={n.id}>{t('學校已通報')}</small>)}
           {row.override && <p>{t(row.override.reason)} <a href={row.override.source}>{t('學校公告')}</a></p>}
         </li>
       )}</ul>
     </section>)}
-    {alerts.length>0 && <section id="reports"><h2>{t('資安通報')}</h2><ul>{alerts.map(n=><li key={n.id} id={'notice-'+n.id}>
-      <strong>{n.host} · {n.ip}</strong> <small>{n.time.replace('T',' ')} {t('（臺灣時間）')}</small>
-      <p>{n.reason} · {n.action}</p><p>{n.detail}</p>
-    </li>)}</ul></section>}
+
 
     <p className="disclaimer">{t(disclaimer)}</p>
     <Footer locale={locale} loggedIn={loggedIn} />

@@ -29,11 +29,14 @@ export function feeds(){
     const id=r.id==='newmoodle'?1:r.override.since
     return [{id,title:r.name+' · '+r.override.reason,updatedAt:date,status:'investigating',monitors:[monitors[i].id],
       pageComponents:[pageComponents[i].id],statusReportUpdates:[{id,status:'investigating',message:r.override.source,date,updatedAt:date}]}]
-  }).concat(notices().map(n=>{
+  }).concat(notices().flatMap(n=>{
+    const index=rows.findIndex(r=>r.id===n.serviceId)
+    if(index<0) return []
     const date=new Date(n.time+'+08:00').toISOString()
     const id=1000000+n.id
-    return {id,title:[n.host,n.ip,n.reason,n.action,n.detail].join(' · '),updatedAt:date,status:'investigating',monitors:[],pageComponents:[],
-      statusReportUpdates:[{id,status:'investigating',message:url+'/#notice-'+n.id,date,updatedAt:date}]}
+    return [{id,title:[rows[index].name,'學校已通報',n.host,n.ip,n.reason,n.action,n.detail].filter(Boolean).join(' · '),
+      updatedAt:date,status:'investigating',monitors:[monitors[index].id],pageComponents:[pageComponents[index].id],
+      statusReportUpdates:[{id,status:'investigating',message:url+'/#notice-'+n.id,date,updatedAt:date}]}]
   })).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))
   const status=monitors.some(m=>m.status==='error')?'error':monitors.some(m=>m.status==='degraded')?'degraded':
     !monitors.length || monitors.some(m=>m.status==='unknown')?'unknown':'success'

@@ -64,11 +64,11 @@ Use a **confidential** OpenID Connect client with authorization code flow, PKCE 
 
 For Authentik, select the per-provider issuer mode. Register the exact redirect URI `<SITE_URL>/admin/callback`. Enable the `openid` scope. **Everyone who signs in to this application has full administrator access.** Restrict the application to authorized users in Authentik before enabling login. The monitor does not check group membership. Keep the secret out of Git and browser settings.
 
-Recreate the Compose web container after updating configuration with `docker compose up -d --no-build --force-recreate web`. Missing settings disable admin access while the status page stays public. Sessions last up to an hour and end sooner when the ID token expires. Use the footer 登入 link to sign in. Signed-out visits to /admin redirect to /. Search indexing is off unless SITE_URL is set and ALLOW_INDEXING=true.
+Recreate the Compose web container after updating configuration with `docker compose up -d --no-build --force-recreate web`. Missing settings disable admin access while the status page stays public. Sessions last up to an hour and end sooner when the ID token expires. Use 登入 in the footer to sign in, 管理 to open the Traditional Chinese dashboard, and 登出 to sign out. Signed-out visits to /admin redirect to /. Search indexing is off unless SITE_URL is set and ALLOW_INDEXING=true.
 
 * Disable a service to stop probes and hide it from public results and feeds. Re-enable it to restore it.
 * Pin a shutdown with a reason and a verified school announcement. The server checks the HTTPS hostname and path. The pin suspends checks until cleared. The [Moodle notice](https://aao.tpcu.edu.tw/p/406-1016-90579,r113.php?Lang=zh-tw) is seeded once.
-* Review security notices before publishing. All fields including the IP become public. Paste one tab-separated row with host, IP, Taiwan date and time, action, reason and notice text. These records never initiate network requests.
+* Mark a service as 學校已通報 when the school reports a problem. This leaves monitoring running. Optionally paste one tab-separated row with host, IP, Taiwan date and time, action, reason and notice text. All supplied fields become public. Clear the marker when the report no longer applies.
 
 ## Checks and feeds
 
@@ -93,4 +93,4 @@ Howard defined the requirements and reviewed the design. The initial UI was deve
 
 ## Languages
 
-Share `/zh` for Traditional Chinese, `/en` for English or `/vi` for Vietnamese. Each address takes priority over the saved language. The home page at `/` and admin panel default to Traditional Chinese and remember your selection for one year. Taiwan time applies in all languages. User-entered notices remain in their original language. The OpenStatus-compatible feeds keep their existing language and format.
+Share `/zh` for Traditional Chinese, `/en` for English or `/vi` for Vietnamese. Each address takes priority over the saved language. The home page at `/` defaults to Traditional Chinese and remembers your selection for one year. The admin panel always uses Traditional Chinese. Taiwan time applies in all languages. User-entered notices remain in their original language. The OpenStatus-compatible feeds keep their existing language and format.

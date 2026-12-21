@@ -20,19 +20,13 @@ form > button { background: #20272f; color: white }
 @media (max-width: 520px) {
   section { margin-top: 22px }
 }
-.admin h1 { margin: 24px 0 }
-.admin form { padding: 12px 0 }
-.pick { display:flex; justify-content:space-between; gap:10px; width:100%; border:none; padding:5px 0; text-align:left }
-.pick small { flex:none }
-.editor { padding: 14px; background:#f6f8fa }
-.editor > button { display:block; margin-top:8px }
 .disclaimer { font-size:14px; color:#606a76; margin-top:30px }
 footer { flex-wrap:wrap; justify-content:flex-start }
 footer nav { margin-left:auto; display:flex; gap:16px }
 footer nav a, footer nav button { padding:10px 0 }
 footer nav button { border:0; color:#1258ab; text-decoration:underline; text-underline-offset:3px }
 footer nav button:disabled { opacity:.6; cursor:wait }
-li, .admin p { overflow-wrap:anywhere }
+li { overflow-wrap:anywhere }
 .board {
   width:min(820px, 100% - 48px);
   margin:clamp(28px,5vw,64px) auto 32px;
@@ -123,3 +117,6 @@ a.name { padding:10px 0; margin:-10px 0; text-decoration:none }
 .heading .languages a { padding:9px 7px; text-decoration:none; border-radius:6px }
 .heading .languages a:hover { background:#f4f7fa }
 .heading .languages a[aria-current] { background:#edf3f7; color:#183d54; font-weight:600 }
+.board footer nav form { padding:0 }
+.school-report { margin-top:4px; font-size:14px; color:#47596b }
+.school-report summary { cursor:pointer; color:#1258ab }

@@ -8,3 +8,4 @@
 !app/**
 !lib/
 !lib/**
+!postcss.config.mjs

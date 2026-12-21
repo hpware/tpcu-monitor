@@ -14,13 +14,11 @@ function remember(locale:Locale){
   document.cookie='tpcu-lang='+locale+'; Path=/; Max-Age=31536000; SameSite=Lax'
 }
 
-export default function Language({locale,admin=false}:{locale:Locale;admin?:boolean}){
-  useEffect(()=>{if(!admin) remember(locale)},[locale,admin])
+export default function Language({locale}:{locale:Locale}){
+  useEffect(()=>{remember(locale)},[locale])
   return <div className="languages">
     <Languages size={16} aria-hidden="true"/>
-    {languages.map(({id,path,label})=>admin ?
-      <button type="button" key={id} lang={id} aria-pressed={id===locale}
-        onClick={()=>{remember(id);window.location.reload()}}>{label}</button> :
+    {languages.map(({id,path,label})=>
       <a href={path} key={id} lang={id} hrefLang={id} aria-current={id===locale?'page':undefined}>{label}</a>
     )}
   </div>

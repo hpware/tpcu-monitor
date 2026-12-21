@@ -49,8 +49,10 @@ export default function Footer({loggedIn,locale}:{loggedIn:boolean;locale:Locale
     <a href="/feed/json">JSON</a>
     <a href="https://github.com/hpware/tpcu-monitor">{t('原始碼')}</a>
     <nav>
-      <a href="/admin">{t('管理')}</a>
-      {!loggedIn && <button disabled={busy} onClick={login}>{t(busy?'登入中…':'登入')}</button>}
+      {loggedIn ? <>
+        <a href="/admin">{t('管理')}</a>
+        <form method="post" action="/admin/logout"><button type="submit">{t('登出')}</button></form>
+      </> : <button disabled={busy} onClick={login}>{t(busy?'登入中…':'登入')}</button>}
     </nav>
   </footer>
 }

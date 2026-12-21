@@ -13,7 +13,7 @@ test('Traditional Chinese is unchanged and custom messages pass through',()=>{
 test('English covers the service list, key status labels and combined errors',()=>{
   const t=translator('en')
   for(const key of [title,disclaimer,'正常','公告停機','未知','降級','異常','部分異常','無資料',
-      '管理','原始碼','登入','學校公告','資安通報','監測總覽',...services.flatMap(s=>[s.name,s.group])]){
+      '管理','原始碼','登入','學校公告','學校已通報','監測總覽',...services.flatMap(s=>[s.name,s.group])]){
     assert.doesNotMatch(t(key),/\p{Script=Han}/u,key)
   }
   const error=translateError(t,'TLS 憑證已過期 · HTTP 503')

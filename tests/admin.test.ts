@@ -41,10 +41,10 @@ test('Admin authorization, school source, persistent pin and removal', async ()=
   assert.equal((await PUT(request())).status,401)
 })
 
-import {POST,DELETE as removeNotice} from '../app/api/admin/notices/route.ts'
+import {POST,PUT as linkNotice,DELETE as removeNotice} from '../app/api/admin/notices/route.ts'
 import {parseRow} from '../lib/notices.ts'
 import {feeds,xml} from '../lib/feeds.ts'
-import {notices} from '../lib/store.ts'
+import {notices,db} from '../lib/store.ts'
 test('disable checks, publish and remove a tab-separated notice, preserve feed IDs',async()=>{
   process.env.SITE_URL='https://monitor.example'
   const key=issue(60)
@@ -56,12 +56,22 @@ test('disable checks, publish and remove a tab-separated notice, preserve feed I
   await PATCH(send({id:'sw',enabled:true}))
   assert.equal(new Set(feeds().json.monitors.map(m=>m.id)).size,services.length)
   assert.ok(feeds().json.monitors.every(m=>m.id>0))
-  const row=parseRow('TEST\t192.0.2.1\t2026-12-10 18:40\tContact admin\tBlocked\t \t \t[A & B]')
+  const row={serviceId:'sw',...parseRow('TEST\t192.0.2.1\t2026-12-10 18:40\tContact admin\tBlocked\t \t \t[A & B]')}
   assert.equal((await POST(send({...row,ip:'bad'}))).status,400)
   assert.equal((await POST(send(row))).status,201)
   assert.match(xml(feeds(),false),/A &amp; B/)
   assert.equal((await removeNotice(send({id:notices()[0].id}))).status,204)
   assert.equal(notices().length,0)
+  assert.equal((await POST(send({serviceId:'bad'}))).status,400)
+  assert.equal((await POST(send({serviceId:'sw'}))).status,201)
+  assert.equal((await POST(send({serviceId:'sw'}))).status,409)
+  assert.equal(overridden('sw'),null)
+  assert.ok(feeds().json.statusReports.some(r=>r.title.includes('學校已通報') && r.monitors.includes(7)))
+  await removeNotice(send({id:notices()[0].id}))
+  const legacy=db().prepare("INSERT INTO notices(host,ip,time,action,reason,detail) VALUES (?,?,?,?,?,?)").run(row.host,row.ip,row.time,row.action,row.reason,row.detail)
+  assert.equal((await linkNotice(send({id:legacy.lastInsertRowid,serviceId:'sw'}))).status,204)
+  assert.equal(notices()[0].serviceId,'sw')
+  await removeNotice(send({id:notices()[0].id}))
 })
 
 test('healthy checks return to normal without a separate notification',()=>{
@@ -76,4 +86,21 @@ test('healthy checks return to normal without a separate notification',()=>{
   assert.equal(feeds().json.monitors.find(m=>m.id===7)?.status,'success')
   assert.ok(!feeds().summary.incidents.some(i=>i.status==='resolved'))
   assert.equal(parseRow('LIB\t120.102.7.123').host,'iVideo')
+})
+
+test('legacy school reports retain their content and only the known iVideo address is linked',()=>{
+  const legacyDir=mkdtempSync(tmpdir()+'/tpcu-legacy-')
+  try {
+    execFileSync(process.execPath,['--input-type=module','-e',`
+      import {DatabaseSync} from 'node:sqlite'
+      import assert from 'node:assert/strict'
+      import {notices} from './lib/store.ts'
+      const db=new DatabaseSync(process.env.DATA_DIR+'/monitor.sqlite')
+      db.exec("CREATE TABLE notices(id INTEGER PRIMARY KEY,ip TEXT,time TEXT,detail TEXT); INSERT INTO notices VALUES(1,'120.102.7.123','2026-12-10T18:40','original'),(2,'192.0.2.1','2026-12-10T18:39','unknown')")
+      db.close()
+      assert.deepEqual(notices().map(n=>[n.serviceId,n.detail]),[['ivideo','original'],[null,'unknown']])
+    `],{env:{...process.env,DATA_DIR:legacyDir}})
+  } finally {
+    rmSync(legacyDir,{recursive:true,force:true})
+  }
 })
