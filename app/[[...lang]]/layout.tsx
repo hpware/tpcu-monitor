@@ -15,5 +15,10 @@ export async function generateMetadata({params}:PageProps){
     }}})}
 }
 export default async function Layout({children,params}:PageProps & {children:React.ReactNode}) {
-  return <html lang={await pageLocale(params)}><body>{children}</body></html>
+  return <html lang={await pageLocale(params)}>
+    <head>
+      <script defer src="https://data.yuanhau.com/script.js" data-website-id="698c25ee-9f5e-451c-a0c9-3473c9e65b43"></script>
+    </head>
+    <body>{children}</body>
+  </html>
 }
