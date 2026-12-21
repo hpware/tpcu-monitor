@@ -17,7 +17,7 @@ export function validLayout(input:unknown):input is Section[]{
     seen.add(name)
     for(const id of ids) if(!remaining.delete(id)) return false
   }
-  return !remaining.size && names.every(name=>seen.has(name)) && input.at(-1)?.name===hidden
+  return !remaining.size && input.at(-1)?.name===hidden
 }
 
 export function placement(){
@@ -26,10 +26,13 @@ export function placement(){
   // Retain manual order across catalog additions and removals.
   const remaining=new Set(byId.keys())
   for(const section of sections) section.ids=section.ids.filter(id=>remaining.delete(id))
-  for(const name of names){
+  for(const name of saved?[hidden]:names){
     if(!sections.some(s=>s.name===name)) sections.push({name,ids:[]})
   }
-  for(const id of remaining) sections.find(s=>s.name===byId.get(id)!.group)!.ids.push(id)
+  for(const id of remaining){
+    const target=sections.find(s=>s.name===byId.get(id)!.group) ?? sections.find(s=>s.name===hidden)!
+    target.ids.push(id)
+  }
   sections.sort((a,b)=>Number(a.name===hidden)-Number(b.name===hidden))
   return {revision:Number(saved?.revision??0),sections}
 }

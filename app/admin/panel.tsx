@@ -5,7 +5,6 @@ import {Activity,ChartNoAxesCombined,MonitorCog,School,ExternalLink,LogOut,Chevr
 import {Toaster} from 'sonner'
 import {cookieName,valid} from '../../lib/session'
 import {enabled,notices,snapshot} from '../../lib/store'
-import {services} from '../../lib/services'
 import LayoutEditor from './layout-editor'
 import {arranged,placement,hidden} from '../../lib/placement'
 import {Status,states,tone} from './components/status'
@@ -80,7 +79,7 @@ export default async function Panel({section}:{section:string}){
           </CardContent>
         </Card>
       </div>}
-      {section==='services' && <LayoutEditor layout={layout} rows={rows} reports={reports} defaults={[...new Set(services.map(s=>s.group))]}/>}
+      {section==='services' && <LayoutEditor layout={layout} rows={rows} reports={reports}/>}
     </main>
     <Toaster richColors position="bottom-left"/>
   </div>

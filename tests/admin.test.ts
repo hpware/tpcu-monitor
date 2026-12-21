@@ -147,3 +147,32 @@ test('blocked announcements have a distinct status and clear like shutdowns',asy
   assert.equal((await DELETE(send('blocked'))).status,200)
   assert.equal(overridden('sw'),null)
 })
+
+test('built-in sections can be renamed or deleted without losing services or returning on restart',async()=>{
+  process.env.SITE_URL='https://monitor.example'
+  const auth=issue(120)
+  const save=(layout:unknown)=>saveLayout(new Request('https://monitor.example/api/admin/layout',{
+    method:'PUT',headers:{cookie:cookieName+'='+auth,origin:'https://monitor.example'},body:JSON.stringify(layout)
+  }))
+  const layout=placement()
+  const admin=layout.sections.find(s=>s.name==='校務行政')!
+  const campus=layout.sections.find(s=>s.name==='校園網站')!
+  admin.name=campus.name
+  assert.equal((await save(layout)).status,400)
+  admin.name='教務與行政'
+  layout.sections=layout.sections.filter(s=>s!==campus)
+  assert.equal((await save(layout)).status,400)
+  admin.ids.push(...campus.ids)
+  assert.equal((await save(layout)).status,204)
+  assert.deepEqual(placement().sections,layout.sections)
+  assert.equal(arranged().find(s=>s.id==='www')?.group,'教務與行政')
+  execFileSync(process.execPath,['--input-type=module','-e',`
+    import {placement} from './lib/placement.ts'
+    const names=placement().sections.map(s=>s.name)
+    if(!names.includes('教務與行政')||names.includes('校務行政')||names.includes('校園網站')) process.exit(1)
+  `])
+  const allHidden=placement()
+  allHidden.sections=[{name:hidden,ids:services.map(s=>s.id)}]
+  assert.equal((await save(allHidden)).status,204)
+  assert.deepEqual(placement().sections,allHidden.sections)
+})
