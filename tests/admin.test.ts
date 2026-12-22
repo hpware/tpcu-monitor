@@ -220,3 +220,24 @@ test('30 Taipei calendar days combine archived and raw checks without double cou
   assert.equal(bins[29].state,'正常')
   assert.equal(bins.reduce((sum,b)=>sum+b.up+b.down,0),4)
 })
+
+test('editing a notice keeps its start and the untyped iVideo notice becomes a school block once',async()=>{
+  process.env.SITE_URL='https://monitor.example'
+  const key=issue(60)
+  const save=(kind:string)=>PUT(new Request('https://monitor.example/api/admin',{method:'PUT',
+    headers:{origin:'https://monitor.example',cookie:cookieName+'='+key},body:JSON.stringify({id:'ivideo',kind,reason:'test',source:post})}))
+  const restart=()=>execFileSync(process.execPath,['--input-type=module','-e',"import {db} from './lib/store.ts'; db()"])
+  const old={reason:'test',source:post,since:Date.now()-86400000}
+  db().prepare('INSERT OR REPLACE INTO overrides VALUES (?,?)').run('ivideo',JSON.stringify(old))
+  db().prepare('INSERT OR REPLACE INTO overrides VALUES (?,?)').run('newmoodle',JSON.stringify(old))
+  restart()
+  assert.deepEqual(overridden('ivideo'),{...old,kind:'blocked'})
+  assert.deepEqual(overridden('newmoodle'),old)
+  assert.equal((await save('offline')).status,200)
+  assert.deepEqual(overridden('ivideo'),{...old,kind:'offline'})
+  restart()
+  assert.equal(overridden('ivideo')?.kind,'offline')
+  db().prepare('INSERT OR REPLACE INTO overrides VALUES (?,NULL)').run('ivideo')
+  restart()
+  assert.equal(overridden('ivideo'),null)
+})

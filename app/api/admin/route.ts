@@ -1,6 +1,6 @@
 import { authorized } from '../../../lib/session.ts';
 import { catalog } from '../../../lib/devices.ts';
-import { setOverride, setEnabled } from '../../../lib/store.ts';
+import { overridden, setOverride, setEnabled } from '../../../lib/store.ts';
 import type { Override } from '../../../lib/types';
 
 export const runtime = 'nodejs';
@@ -74,7 +74,9 @@ export async function PUT(request: Request): Promise<Response> {
   }
 
   if(body.kind!==undefined && body.kind!=='offline' && body.kind!=='blocked') return json(400,{error:'Invalid notice type'})
-  const override: Override = { kind:body.kind==='blocked'?'blocked':'offline', reason, source: body.source.trim(), since: Date.now() };
+  // Editing a notice keeps its start, so history and feed IDs stay intact.
+  const since = overridden(body.id)?.since ?? Date.now()
+  const override: Override = { kind:body.kind==='blocked'?'blocked':'offline', reason, source: body.source.trim(), since };
   setOverride(body.id, override);
   return json(200, { id: body.id, override });
 }

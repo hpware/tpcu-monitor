@@ -13,7 +13,7 @@ export default function AddDevice({sections}:{sections:Section[]}){
   const [busy,setBusy]=useState(false)
   const router=useRouter()
   if(!open) return <Button onClick={()=>setOpen(true)}><Plus/>新增裝置</Button>
-  return <Card className="order-last w-full gap-3 p-4">
+  return <Card className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-200 order-last w-full gap-3 p-4">
     <h2 className="font-semibold">新增裝置</h2>
     <form className="grid gap-3 text-sm sm:grid-cols-2" onSubmit={async e=>{
       e.preventDefault()

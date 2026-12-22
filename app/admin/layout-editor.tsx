@@ -126,7 +126,7 @@ export default function LayoutEditor({layout,...manager}:ComponentProps<typeof M
           <Arrows name={name} index={i} count={sections.length-1} move={d=>change(swap(sections,i,d))}/>
         </>}
       </div>
-      {edit?.name===name && edit.action==='icon' && <fieldset className="border-t p-3" onKeyDown={e=>{if(e.key==='Escape')setEdit(null)}}>
+      {edit?.name===name && edit.action==='icon' && <fieldset className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-200 border-t p-3" onKeyDown={e=>{if(e.key==='Escape')setEdit(null)}}>
         <legend className="sr-only">{name} 的圖示</legend>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1">
           {iconNames.map(key=>{
@@ -141,7 +141,7 @@ export default function LayoutEditor({layout,...manager}:ComponentProps<typeof M
           })}
         </div>
       </fieldset>}
-      {edit?.name===name && edit.action!=='icon' && <form key={edit.action} className="flex flex-wrap items-center gap-2 border-t p-3 text-sm"
+      {edit?.name===name && edit.action!=='icon' && <form key={edit.action} className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-200 flex flex-wrap items-center gap-2 border-t p-3 text-sm"
         onKeyDown={e=>{if(e.key==='Escape')setEdit(null)}}
         onSubmit={e=>{
           e.preventDefault()

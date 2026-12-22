@@ -11,6 +11,7 @@ import {title,disclaimer,description} from '../lib/site'
 import Language from './language'
 import History from './history'
 import Footer from './footer'
+import './motion.css'
 import {CategoryIcon} from './category-icons'
 
 type Snapshot={data:BoardData;loggedIn:boolean}
@@ -104,7 +105,7 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
       </div>
     </header>
     <div className="legend">
-      <nav className="ranges" aria-label={t('歷史紀錄')}>
+      <nav className="ranges" data-month={month} aria-label={t('歷史紀錄')}>
         <a href="?range=24h" onClick={e=>navigate(e,{month:false})} aria-current={!month?'page':undefined}>{t('24 小時')}</a>
         <a href="?range=30d" onClick={e=>navigate(e,{month:true})} aria-current={month?'page':undefined}>{t('30 天')}</a>
       </nav>
@@ -124,7 +125,7 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
                 <a className="name" href={row.override?.source??row.url} title={row.override?t('學校公告'):undefined}>{t(row.name)}<ArrowUpRight size={14} aria-hidden="true"/></a>}
               {row.id==='siw' && <small>{t('主要入口')}</small>}
             </div>
-            <span className="status" data-state={status}>{label}</span>
+            <span key={status} className="status" data-state={status}>{label}</span>
             <History now={now} month={month} row={row} locale={locale} status={status} minutes={minutes}/>
           </div>
           {alerts.filter(n=>n.serviceId===row.id).map(n=>n.detail ?

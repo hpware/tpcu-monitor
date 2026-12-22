@@ -1,0 +1,33 @@
+@media (prefers-reduced-motion: no-preference) {
+  /* History and school reports open and close at their natural height. */
+  .history, .school-report { interpolate-size: allow-keywords }
+  :is(.history, .school-report)::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size .25s ease-out, content-visibility .25s allow-discrete;
+  }
+  :is(.history, .school-report)[open]::details-content { block-size: auto }
+  /* Keep the paragraph margin inside, or the report jumps as it opens. */
+  .school-report::details-content { display: flow-root }
+  .history > summary svg { transition: transform .25s ease-out }
+
+  /* Separate names replay the sweep when the range changes. */
+  .history > summary { animation: sweep-hours .5s ease-out backwards }
+  .history[data-month="true"] > summary { animation-name: sweep-days }
+  .history > summary i { transition: transform .15s ease-out }
+
+  .ranges::before { transition: transform .2s ease-out }
+  .ranges a, .heading .languages a { transition: background-color .2s, color .2s }
+  .name svg { transition: opacity .15s, transform .15s ease-out }
+  .status { animation: appear .3s ease-out }
+
+  /* A few pulses draw attention to an outage without moving forever. */
+  .overview [data-health="異常"]::before { animation: pulse 1.4s ease-out 3 }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .name:not(:hover, :focus-visible) svg { transform: translate(-3px, 3px) }
+}
+@keyframes sweep-hours { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+@keyframes sweep-days { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+@keyframes appear { from { opacity: 0 } }
+@keyframes pulse { from { box-shadow: 0 0 0 0 #ce3b4080 } to { box-shadow: 0 0 0 9px #ce3b4000 } }

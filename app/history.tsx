@@ -11,6 +11,7 @@ const clock = new Intl.DateTimeFormat('zh-TW', {
 })
 
 export default function History({row,locale,month,now,status,minutes}:{status:string;minutes:number;now:number;month:boolean;row:BoardData['rows'][number];locale:Locale}) {
+  // Mount the table before the row opens and keep it, so both directions animate at full height.
   const [open,setOpen]=useState(false)
   const t=translator(locale)
   const last = row.last
@@ -23,8 +24,8 @@ export default function History({row,locale,month,now,status,minutes}:{status:st
     return {...bin, status:t(state), range, measured, label: range + ' ' + t(state) + counts}
   })
   const name = t(row.name) + ' ' + t(month?'過去 30 天紀錄':'過去 24 小時紀錄')
-  return <details onToggle={e=>setOpen(e.currentTarget.open)} className="history" data-month={month}>
-    <summary aria-label={name}>
+  return <details onToggle={e=>{if(e.currentTarget.open)setOpen(true)}} className="history" data-month={month}>
+    <summary aria-label={name} onClick={()=>setOpen(true)}>
       {bins.map((bin, i) => <i key={i} aria-hidden="true" data-state={bin.state} title={bin.label} />)}
       <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
         <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

@@ -36,6 +36,8 @@ export function db() {
     if(!sql.prepare('PRAGMA table_info(notices)').all().some(c=>c.name==='serviceId')){
       sql.exec("ALTER TABLE notices ADD COLUMN serviceId TEXT; UPDATE notices SET serviceId='ivideo' WHERE ip='120.102.7.123' AND id=(SELECT MAX(id) FROM notices WHERE ip='120.102.7.123')")
     }
+    // The school blocked iVideo before notices had a type. Saved notices always carry one now, so this runs once.
+    sql.exec("UPDATE overrides SET value=json_set(value,'$.kind','blocked') WHERE id='ivideo' AND value IS NOT NULL AND json_extract(value,'$.kind') IS NULL")
     sql.exec('CREATE UNIQUE INDEX IF NOT EXISTS one_report_per_service ON notices(serviceId); COMMIT')
   } catch(error) {
     sql.exec('ROLLBACK')

@@ -24,6 +24,7 @@
   outline-offset: 2px;
   border-radius: 4px;
 }
+.history-scroll:focus-visible { outline-offset: -2px }
 .history-scroll {
   grid-column: 1 / -1;
   min-width: 0;
@@ -62,9 +63,11 @@
   .history-scroll { margin-top: 6px }
 }
 .history[data-month="true"] > summary { grid-template-columns: repeat(30,minmax(0,1fr)) 18px; gap:2px }
-.ranges { display:flex; padding:3px; background:#eef2f6; border-radius:8px; gap:2px }
-.ranges a { padding:6px 10px; border-radius:6px; text-decoration:none; color:#42596e }
-.ranges a[aria-current] { background:white; color:#153e54; box-shadow:0 1px 3px #19384924; font-weight:600 }
+.ranges { position:relative; display:grid; grid-template-columns:1fr 1fr; padding:3px; background:#eef2f6; border-radius:8px }
+.ranges::before { content:""; position:absolute; inset:3px 50% 3px 3px; border-radius:6px; background:white; box-shadow:0 1px 3px #19384924 }
+.ranges[data-month="true"]::before { transform:translateX(100%) }
+.ranges a { position:relative; text-align:center; padding:6px 10px; border-radius:6px; text-decoration:none; color:#42596e }
+.ranges a[aria-current] { color:#153e54; font-weight:600 }
 .legend div { margin-left:auto }
 @media(max-width:760px){.legend div { width:100% }}
 .history-note { grid-column:1 / -1; padding:8px 0 0; overflow-wrap:anywhere }

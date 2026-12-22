@@ -55,7 +55,7 @@ export default function Manager({rows,reports}:{rows:Entry[];reports:Notice[]}){
           {linked.length>0 ? <Badge variant="outline" className="border-sky-200 bg-sky-50 font-normal text-sky-700"><School/><span className="max-sm:sr-only">學校已通報</span></Badge> : <span/>}
           <ChevronDown aria-hidden="true" className={cn('size-4 text-muted-foreground transition-transform',open && 'rotate-180')}/>
         </button>
-        {open && <div className="divide-y border-t bg-muted/30 px-5 py-5">
+        {open && <div className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-200 divide-y border-t bg-muted/30 px-5 py-5">
           <Block title="監測">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">停用後將停止檢查，並從狀態頁與訂閱移除。</p>
