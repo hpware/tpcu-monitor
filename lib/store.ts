@@ -1,3 +1,4 @@
+import {defaultInterval,isInterval} from './interval.ts'
 import type {Notice} from './notices.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
@@ -24,6 +25,7 @@ export function db() {
       ON CONFLICT(id,day) DO UPDATE SET healthy=healthy+excluded.healthy,degraded=degraded+excluded.degraded,down=down+excluded.down;
     END;
     CREATE TABLE IF NOT EXISTS placement (id INTEGER PRIMARY KEY, revision INTEGER, layout TEXT);
+    CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
     CREATE TABLE IF NOT EXISTS disabled (id TEXT PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS resumed (id TEXT PRIMARY KEY, at INTEGER);
     CREATE TABLE IF NOT EXISTS notices (id INTEGER PRIMARY KEY AUTOINCREMENT, host TEXT, ip TEXT, time TEXT, action TEXT, reason TEXT, detail TEXT);
@@ -81,6 +83,13 @@ export function enabled(id:string){
 }
 export function setEnabled(id:string,value:boolean){
   db().prepare(value?'DELETE FROM disabled WHERE id=?':'INSERT OR IGNORE INTO disabled VALUES (?)').run(id)
+}
+export function checkInterval(){
+  const minutes=Number(db().prepare("SELECT value FROM settings WHERE key='interval'").get()?.value)
+  return isInterval(minutes)?minutes:defaultInterval
+}
+export function setCheckInterval(minutes:number){
+  db().prepare("INSERT OR REPLACE INTO settings VALUES ('interval',?)").run(String(minutes))
 }
 export function notices(){
   return db().prepare('SELECT * FROM notices ORDER BY time DESC,id DESC').all().map(n=>({...n})) as unknown as Notice[]

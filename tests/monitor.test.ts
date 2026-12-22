@@ -190,7 +190,7 @@ test('certificate-only failures are degraded, failed retries remain down', async
     assert.ok(addr && typeof addr!=='string')
     const url='https://127.0.0.1:'+addr.port
     const target={...service('/ok','tls'), url:url+'/ok'}
-    await collect([target])
+    await collect([target],async()=>true)
     const row=snapshot([target])[0]
     assert.equal(row.history[0].degraded,true)
     assert.equal(hourly(row,Date.now()).at(-1)?.state,'降級')
@@ -204,9 +204,11 @@ test('a round where everything fails is only recorded when the monitor itself is
   const {snapshot}=await import('../lib/store.ts')
   const down=['a','b','c'].map(id=>({id:'offline-'+id,name:id,group:'test',url:'http://127.0.0.1:1/'}))
   const recorded=()=>snapshot(down).map(r=>r.history.length)
-  await collect(down,async()=>false)
+  assert.equal(await collect(down,async()=>false),false)
   assert.deepEqual(recorded(),[0,0,0])
-  await collect(down,async()=>true)
+  assert.equal(await collect(down.slice(0,1),async()=>false),false)
+  assert.deepEqual(recorded(),[0,0,0])
+  assert.equal(await collect(down,async()=>true),true)
   assert.deepEqual(recorded(),[1,1,1])
   const partial=[...down.slice(1),{...down[0],url:service("/ok").url}].map(s=>({...s,id:'partial-'+s.id}))
   await collect(partial,async()=>false)

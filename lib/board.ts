@@ -1,6 +1,6 @@
 import {defaultIcon} from './category-icons.ts'
 import {arranged,hidden,placement} from './placement.ts'
-import {dailyCounts,enabled,notices,snapshot,db} from './store.ts'
+import {checkInterval,dailyCounts,enabled,notices,snapshot,db} from './store.ts'
 import type {hourlyTotals} from './history.ts'
 
 export function boardData(){
@@ -15,7 +15,7 @@ export function boardData(){
   `)
   const visible=new Set(rows.map(r=>r.id))
   return {
-    now,alerts:notices().filter(n=>n.serviceId&&visible.has(n.serviceId)),
+    now,minutes:checkInterval(),alerts:notices().filter(n=>n.serviceId&&visible.has(n.serviceId)),
     rows:rows.map(({history,...row})=>{
       const end=Math.min(now,(row.override?.since??Infinity)-1)
       const totals=counts.all(start,row.id,start,end).map(item=>({...item})) as Parameters<typeof hourlyTotals>[2]

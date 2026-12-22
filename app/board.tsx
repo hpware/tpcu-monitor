@@ -4,6 +4,7 @@ import {useEffect,useState,type MouseEvent} from 'react'
 import type {BoardData} from '../lib/board'
 import {timestamp,viewFromUrl,viewUrl,type View} from '../lib/view'
 import {Activity, ArrowUpRight} from 'lucide-react'
+import {every,staleAfter} from '../lib/interval'
 import {statusLabel} from '../lib/status-label'
 import {translator} from '../lib/i18n'
 import {title,disclaimer,description} from '../lib/site'
@@ -16,7 +17,7 @@ type Snapshot={data:BoardData;loggedIn:boolean}
 export default function Board({initial,snapshot,site}:{initial:View;snapshot:Snapshot;site:string|null}){
   const [{locale,month},setView]=useState(initial)
   const [{data,loggedIn},setSnapshot]=useState(snapshot)
-  const {rows,now,alerts}=data
+  const {rows,now,alerts,minutes}=data
   const [staleAt,setStaleAt]=useState(0)
   const t=translator(locale)
   const canonical=site?site+'/'+(locale==='zh-TW'?'zh':locale):undefined
@@ -63,7 +64,7 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
 
   const items = rows.map(row => {
     const last = row.last
-    const status = row.override ? (row.override.kind==='blocked'?'公告封鎖':'停機') : !last || Math.max(now,staleAt) - last.at > 180000 ? '未知' : last.degraded ? '降級' : last.up ? '正常' : '異常'
+    const status = row.override ? (row.override.kind==='blocked'?'公告封鎖':'停機') : !last || Math.max(now,staleAt) - last.at > staleAfter(minutes) ? '未知' : last.degraded ? '降級' : last.up ? '正常' : '異常'
     const label=statusLabel(t,status,last?.error)
     return { row, last, status, label }
   })
@@ -124,7 +125,7 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
               {row.id==='siw' && <small>{t('主要入口')}</small>}
             </div>
             <span className="status" data-state={status}>{label}</span>
-            <History now={now} month={month} row={row} locale={locale} status={status}/>
+            <History now={now} month={month} row={row} locale={locale} status={status} minutes={minutes}/>
           </div>
           {alerts.filter(n=>n.serviceId===row.id).map(n=>n.detail ?
             <details className="school-report" id={'notice-'+n.id} key={n.id}>
@@ -138,7 +139,7 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
     </section>)}
 
 
-    <p className="disclaimer">{t(disclaimer)}</p>
-    <Footer locale={locale} loggedIn={loggedIn} />
+    <p className="disclaimer">{t(disclaimer).replace('{every}',every(locale,minutes))}</p>
+    <Footer minutes={minutes} locale={locale} loggedIn={loggedIn} />
   </main>
 }

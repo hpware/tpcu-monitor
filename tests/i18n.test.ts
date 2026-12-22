@@ -30,6 +30,8 @@ test('Vietnamese covers the same interface and retains dynamic spacing',()=>{
   for(const key of Object.keys(english)){
     assert.ok(t(key).trim())
     assert.doesNotMatch(t(key),/\p{Script=Han}/u)
+    assert.deepEqual(t(key).match(/\{\w+\}/g),key.match(/\{\w+\}/g),key)
+    assert.deepEqual(translator('en')(key).match(/\{\w+\}/g),key.match(/\{\w+\}/g),key)
     assert.equal(t(key).startsWith(' '),translator('en')(key).startsWith(' '),key)
   }
 })

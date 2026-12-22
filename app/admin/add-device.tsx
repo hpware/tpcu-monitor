@@ -27,7 +27,7 @@ export default function AddDevice({sections}:{sections:Section[]}){
         }
         setOpen(false)
         router.refresh()
-        toast.success('已新增裝置，將於下次檢查時開始監測。')
+        toast.success('已新增裝置，即將開始監測。')
       }catch{toast.error('新增失敗，請再試一次。')}
       finally{setBusy(false)}
     }}>
@@ -39,7 +39,7 @@ export default function AddDevice({sections}:{sections:Section[]}){
         </select>
       </label>
       <label className="grid gap-1.5 sm:col-span-2">監測網址<Input type="url" name="url" maxLength={2048} placeholder="https://example.edu.tw/" required/></label>
-      <p className="text-xs text-muted-foreground sm:col-span-2">每分鐘檢查公開的 HTTP 或 HTTPS 網址。名稱與網址會公開，請勿填入密碼或權杖。</p>
+      <p className="text-xs text-muted-foreground sm:col-span-2">僅支援公開的 HTTP 或 HTTPS 網址。名稱與網址會公開，請勿填入密碼或權杖。</p>
       <div className="flex justify-end gap-2 sm:col-span-2">
         <Button type="button" variant="ghost" disabled={busy} onClick={()=>setOpen(false)}>取消</Button>
         <Button disabled={busy}>新增並開始監測</Button>

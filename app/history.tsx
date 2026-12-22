@@ -1,4 +1,5 @@
 import {translator,translateError,type Locale} from '../lib/i18n'
+import {staleMinutes} from '../lib/interval'
 import {timestamp} from '../lib/view'
 import {daily,hourlyTotals} from '../lib/history'
 import {useState} from 'react'
@@ -9,7 +10,7 @@ const clock = new Intl.DateTimeFormat('zh-TW', {
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei'
 })
 
-export default function History({row,locale,month,now,status}:{status:string;now:number;month:boolean;row:BoardData['rows'][number];locale:Locale}) {
+export default function History({row,locale,month,now,status,minutes}:{status:string;minutes:number;now:number;month:boolean;row:BoardData['rows'][number];locale:Locale}) {
   const [open,setOpen]=useState(false)
   const t=translator(locale)
   const last = row.last
@@ -30,7 +31,7 @@ export default function History({row,locale,month,now,status}:{status:string;now
       </svg>
     </summary>
     {row.override && <p className="history-note">{t(row.override.reason)} <a href={row.override.source}>{t('學校公告')}</a></p>}
-    {status==='未知' && <p className="history-note">{t(last?'超過 3 分鐘沒有新的檢查結果。':'尚未取得檢查結果。')}</p>}
+    {status==='未知' && <p className="history-note">{t(last?'超過 {n} 分鐘沒有新的檢查結果。':'尚未取得檢查結果。').replace('{n}',String(staleMinutes(minutes)))}</p>}
     {(status==='降級'||status==='異常') && last?.error && <p className="history-note">{translateError(t,last.error)}</p>}
     {open && <div className="history-scroll" role="region" aria-label={name} tabIndex={0}>
       <table aria-label={name + t('（各時段檢查次數）')}>

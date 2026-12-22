@@ -1,6 +1,7 @@
 'use client'
 
 import {translator,type Locale} from '../lib/i18n'
+import {every} from '../lib/interval'
 import {useEffect, useState} from 'react'
 import {Toaster, toast} from 'sonner'
 
@@ -8,7 +9,7 @@ import {loginNotices,type LoginNotice} from '../lib/login-notice'
 
 const failure=loginNotices.login
 
-export default function Footer({loggedIn,locale}:{loggedIn:boolean;locale:Locale}){
+export default function Footer({loggedIn,locale,minutes}:{minutes:number;loggedIn:boolean;locale:Locale}){
   const t=translator(locale)
   const [busy,setBusy]=useState(false)
 
@@ -40,7 +41,7 @@ export default function Footer({loggedIn,locale}:{loggedIn:boolean;locale:Locale
 
   return <footer>
     <Toaster richColors position="bottom-left" />
-    <span>{t('非官方監測 · 每分鐘更新')}</span>
+    <span>{t('非官方監測 · {every}更新').replace('{every}',every(locale,minutes))}</span>
     <a href="/feed/rss">RSS</a>
     <a href="/feed/json">JSON</a>
     <a href="https://github.com/hpware/tpcu-monitor">{t('原始碼')}</a>

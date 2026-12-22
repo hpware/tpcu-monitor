@@ -4,9 +4,12 @@ import {notFound,redirect} from 'next/navigation'
 import {Activity,ChartNoAxesCombined,MonitorCog,School,ExternalLink,LogOut,ChevronRight,CircleCheck} from 'lucide-react'
 import {Toaster} from 'sonner'
 import {cookieName,valid} from '../../lib/session'
-import {enabled,notices,snapshot} from '../../lib/store'
+import {checkInterval,enabled,notices,snapshot} from '../../lib/store'
+import {staleAfter} from '../../lib/interval'
+import CheckInterval from './check-interval'
 import LayoutEditor from './layout-editor'
 import {arranged,placement,hidden} from '../../lib/placement'
+import {timestamp} from '../../lib/view'
 import {Status,states,tone} from './components/status'
 import {Button} from './components/ui/button'
 import {Badge} from './components/ui/badge'
@@ -26,10 +29,11 @@ export default async function Panel({section}:{section:string}){
   if(!current) notFound()
   const reports=notices()
   const layout=placement()
+  const minutes=checkInterval()
   const rows=snapshot(arranged(layout.sections),true).map(row=>{
     const last=row.history[0]
     const active=enabled(row.id)
-    const status:typeof states[number]=!active?'已停用':row.override?(row.override.kind==='blocked'?'公告封鎖':'公告停機'):!last || Date.now()-last.at>180000?'未知':last.degraded?'降級':last.up?'正常':'異常'
+    const status:typeof states[number]=!active?'已停用':row.override?(row.override.kind==='blocked'?'公告封鎖':'公告停機'):!last || Date.now()-last.at>staleAfter(minutes)?'未知':last.degraded?'降級':last.up?'正常':'異常'
     return {at:last?.at,id:row.id,name:row.name,group:row.group===hidden?'不在狀態頁顯示':row.group,enabled:active,notice:row.override,reported:reports.some(n=>n.serviceId===row.id),status,error:last?.error}
   })
   const latest=Math.max(0,...rows.filter(r=>r.enabled).map(r=>r.at??0))
@@ -47,7 +51,10 @@ export default async function Panel({section}:{section:string}){
     <main className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-10">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">{current.label}</h1>
-        {latest>0 && <p className="text-sm text-muted-foreground">最後檢查 <time>{new Date(latest).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</time></p>}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          {latest>0 && <p>最後檢查 <time>{timestamp(latest,'zh-TW')}</time></p>}
+          <CheckInterval minutes={minutes}/>
+        </div>
       </header>
       {section==='dashboard' && <div className="grid gap-6">
         <Card className="gap-0 py-0">

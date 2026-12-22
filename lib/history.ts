@@ -43,10 +43,12 @@ export function daily({override}:Pick<Row,'override'>,now:number,archive:{day:nu
   return states(bins,override,now,.01)
 }
 
-// A day holds about 1,440 checks, so isolated failures within the tolerance keep its bar color. Counts stay exact.
+// Isolated failures within a day's tolerance keep its bar color. Counts stay exact.
 function states(bins:Bin[],override:Row['override'],now:number,tolerance=0){
   return bins.map(bin => {
-    const allowed=(bin.up+bin.degraded+bin.down)*tolerance
+    const total=bin.up+bin.degraded+bin.down
+    // Long check intervals leave few checks per day, so still forgive a single one.
+    const allowed=tolerance && total>=20 ? Math.max(1,total*tolerance) : total*tolerance
     const degraded=bin.down+bin.degraded>allowed
     const down=bin.down>allowed || (degraded && bin.down>0 && bin.degraded<=allowed)
     const stopped = override && (override.since < bin.to || (bin.to === now && override.since === now))

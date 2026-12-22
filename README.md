@@ -2,7 +2,7 @@
 
 AI-written, independent status page for campus services. Built with Next.js App Router, TypeScript, SQLite and a Node.js monitoring worker.
 
-非監測台北城市科技大學校務系統、Moodle、電子郵件與圖書資源的連線狀態，每分鐘自動檢查。結果僅代表本監測站的觀測，不代表所有使用者的連線情況；實際服務狀態請以學校公告為準。
+非監測台北城市科技大學校務系統、Moodle、電子郵件與圖書資源的連線狀態，定時自動檢查。結果僅代表本監測站的觀測，不代表所有使用者的連線情況；實際服務狀態請以學校公告為準。
 
 ## Use the GitHub Container Registry image
 
@@ -35,7 +35,7 @@ docker compose logs --tail=50 web worker
 docker compose down
 ```
 
-Stopping with `down` preserves the named volume. Adding `-v` deletes the database. The web health check reads the current status endpoint. The worker health check verifies that a collection cycle has finished within three minutes, even when individual services are down.
+Stopping with `down` preserves the named volume. Adding `-v` deletes the database. The web health check reads the current status endpoint. The worker health check verifies that the worker loop has completed a pass within three minutes, whatever the check interval and even when individual services are down.
 
 
 ## Run locally
@@ -66,7 +66,8 @@ For Authentik, select the per-provider issuer mode. Register the exact redirect 
 
 Recreate the Compose web container after updating configuration with `docker compose up -d --no-build --force-recreate web`. Missing settings disable admin access while the status page stays public. Sessions last up to an hour and end sooner when the ID token expires. Use 登入 in the footer to sign in, 管理 to open the Traditional Chinese dashboard, and 登出 to sign out. Signed-out visits to /admin redirect to /. Search indexing is off unless SITE_URL is set and ALLOW_INDEXING=true.
 
-* Use 服務管理 → 新增裝置 to add a name, category and public HTTP or HTTPS URL. The worker reloads devices each minute. Credentials, local addresses and private network destinations are unsupported. URLs are public, so never include tokens. Disable monitoring to stop checks.
+* Change 檢查間隔 at the top of the dashboard to check every 1, 3, 5, 10, 15 or 30 minutes. The worker applies it within about 10 seconds without a restart.
+* Use 服務管理 → 新增裝置 to add a name, category and public HTTP or HTTPS URL. The worker checks new devices within seconds. Credentials, local addresses and private network destinations are unsupported. URLs are public, so never include tokens. Disable monitoring to stop checks.
 * In 服務管理, select the icon beside a category to pick a Lucide icon. Choose a section for each service and use the arrows to order sections and rows. Use the pencil to rename a section or the trash icon to delete it. Choose a destination for any remaining services. Save with 儲存編排. Custom section names appear as entered in every language. 不顯示 hides a row on the public board only. Checks and feeds continue. OpenStatus feed IDs and groups stay stable.
 * Disable a service to stop probes and hide it from public results and feeds. Re-enable it to restore it.
 * Pin a shutdown (公告停機) or access block (公告封鎖) with a reason and a verified school announcement. The server checks the HTTPS hostname and path. The pin suspends checks until cleared. The [Moodle notice](https://aao.tpcu.edu.tw/p/406-1016-90579,r113.php?Lang=zh-tw) is seeded once.
@@ -74,9 +75,9 @@ Recreate the Compose web container after updating configuration with `docker com
 
 ## Checks and feeds
 
-Every minute, the worker checks each enabled address in [the service list](lib/services.ts), skipping services with a pinned shutdown. It checks the login pages, mail, library and other campus sites directly. The school’s IT directory is never fetched to discover services. The IT office homepage (cc.tpcu.edu.tw) has its own availability check.
+Every 5 minutes by default, the worker checks each enabled address in [the service list](lib/services.ts), skipping services with a pinned shutdown. It checks the login pages, mail, library and other campus sites directly. The school’s IT directory is never fetched to discover services. The IT office homepage (cc.tpcu.edu.tw) has its own availability check.
 
-The public page defaults to 30 Taiwan calendar days. Select 24 hours for hourly details. A day changes color only when more than 1% of its checks failed or had certificate warnings. Exact counts stay in the history table. Hourly bars show every failure. The worker rolls expired minute checks into daily totals. Older data that was previously discarded cannot be reconstructed. Four alternate login addresses are tracked separately for diagnostics. If the last check is more than three minutes old, the page shows 未知. If every service fails in the same round, the worker sends one request to `www.gstatic.com`. If that also gets no response, the monitor itself is offline and the round is not recorded.
+The public page defaults to 30 Taiwan calendar days. Select 24 hours for hourly details. A day changes color only when more than 1% of its checks failed or had certificate warnings. Exact counts stay in the history table. Hourly bars show every failure. The worker rolls expired minute checks into daily totals. Older data that was previously discarded cannot be reconstructed. Four alternate login addresses are tracked separately for diagnostics. The page shows 未知 after two missed rounds plus a minute, which is 11 minutes at the default interval. If every service fails in the same round, the worker sends one request to `www.gstatic.com`. If that also gets no response, the monitor itself is offline and the round is not recorded.
 
 HTTP checks follow redirects and require a final 2xx within ten seconds. Certificate errors on the configured origin trigger a separate, credential-free diagnostic GET with certificate validation disabled for that request. A successful retry means degraded. This cannot authenticate the responding server or verify sign-in. Mail DNS checks MX records.
 

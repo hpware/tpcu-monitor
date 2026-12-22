@@ -1,6 +1,6 @@
 {
   "台北城市科技大學內部系統存取狀態": "TPCU Internal Systems Status",
-  "非監測台北城市科技大學校務系統、Moodle、電子郵件與圖書資源的連線狀態，每分鐘自動檢查。結果僅代表本監測站的觀測，不代表所有使用者的連線情況；實際服務狀態請以學校公告為準。": "Unofficial monitor checking TPCU campus systems, Moodle, email, and library services every minute. Results reflect this monitor's observations only and may not represent all users. Refer to official university announcements for authoritative status.",
+  "非監測台北城市科技大學校務系統、Moodle、電子郵件與圖書資源的連線狀態，{every}自動檢查。結果僅代表本監測站的觀測，不代表所有使用者的連線情況；實際服務狀態請以學校公告為準。": "Unofficial monitor checking TPCU campus systems, Moodle, email, and library services {every}. Results reflect this monitor's observations only and may not represent all users. Refer to official university announcements for authoritative status.",
   "臺北城市科技大學非官方連線監測。查看校務系統、電子郵件與學習資源近 30 天的檢查結果及停機公告。": "Unofficial connectivity monitor for Taipei City University of Science and Technology (TPCU). View 30-day check results and outage notices for campus systems, email, and learning resources.",
 
   "正常": "OK",
@@ -37,7 +37,7 @@
   "每格 1 小時": "1 hour per bar",
   "過去 30 天紀錄": "30-day history",
   "學校已通報": "Reported by the school",
-  "超過 3 分鐘沒有新的檢查結果。": "No new check results for over 3 minutes.",
+  "超過 {n} 分鐘沒有新的檢查結果。": "No new check results for over {n} minutes.",
   "尚未取得檢查結果。": "No check results yet.",
   "學校公告": "Official notice",
 
@@ -62,7 +62,7 @@
   "無法驗證登入憑證的簽章。": "Could not verify the ID token signature.",
   "無法建立登入工作階段。": "Could not create a login session.",
   "登入失敗，請稍後再試。": "Sign-in failed. Please try again later.",
-  "非官方監測 · 每分鐘更新": "Unofficial monitor · Updated every minute",
+  "非官方監測 · {every}更新": "Unofficial monitor · Updated {every}",
   "管理": "Admin",
   "原始碼": "Source code",
   "登入中…": "Signing in…",

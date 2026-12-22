@@ -104,12 +104,14 @@ async function online():Promise<boolean> {
   } catch { return false }
 }
 
-export async function collect(services: Service[], reachable = online): Promise<void> {
+// Returns false when the round was discarded and should be retried.
+export async function collect(services: Service[], reachable = online): Promise<boolean> {
   const samples = await Promise.all(services.map(probe))
   // When everything fails at once, rule out the monitor's own connection before blaming the services.
-  if (samples.length > 2 && samples.every(s=>!s.up) && !await reachable()) {
+  if (samples.length && samples.every(s=>!s.up) && !await reachable()) {
     console.error('Monitor is offline, discarding this round')
-    return
+    return false
   }
   samples.forEach((sample,i)=>saveSample(services[i].id,sample))
+  return true
 }

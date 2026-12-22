@@ -1,7 +1,8 @@
-import {enabled,snapshot,notices} from './store.ts'
+import {every,staleAfter} from './interval.ts'
+import {checkInterval,enabled,snapshot,notices} from './store.ts'
 import {catalog} from './devices.ts'
 import {origin} from './session.ts'
-import {title,disclaimer} from './site.ts'
+import {title,disclaimer as template} from './site.ts'
 
 // Preserve the numeric IDs used by subscribers before migration.
 const ids=['71','proxy2','77','siw','tnd','newmoodle','sw','liveabc','easytest','mail','mg','mx','cwt','liberis','ivideo','nmt','cld','pd','libwebpac','speedtest','www','cc','aao','sao','lis']
@@ -13,10 +14,12 @@ export function feeds(){
   const url=origin() || 'http://127.0.0.1:'+(process.env.TPCU_PORT || '43178')
   const rows=snapshot(catalog().filter(s=>enabled(s.id)),true)
   const now=Date.now()
+  const minutes=checkInterval()
+  const disclaimer=template.replace('{every}',every('zh-TW',minutes))
   const updatedAt=new Date(Math.max(0,...rows.flatMap(r=>[r.override?.since??0,r.history[0]?.at??0]))).toISOString()
   const monitors=rows.map(r=>{
     const last=r.history[0]
-    const status=r.override?'error':!last || now-last.at>180000?'unknown':last.degraded?'degraded':last.up?'success':'error'
+    const status=r.override?'error':!last || now-last.at>staleAfter(minutes)?'unknown':last.degraded?'degraded':last.up?'success':'error'
     return {id:r.id.startsWith('device-')?10000+Number(r.id.slice(7)):ids.indexOf(r.id)+1,name:r.name,description:r.override?.kind==='blocked'?'公告封鎖 · '+r.override.reason:r.override?.reason || last?.error || new URL(r.url).hostname,status}
   })
   const pageComponents=monitors.map(({id,name,description},order)=>({
@@ -68,6 +71,6 @@ export function xml(data:ReturnType<typeof feeds>,atom:boolean){
   }).join('')
   const content=atom
     ? `<feed xmlns="http://www.w3.org/2005/Atom"><title>${title}</title><id>${url}/feed/atom</id><link rel="self" href="${url}/feed/atom"/><updated>${date}</updated><author><name>${title}</name></author>${entries}</feed>`
-    : `<rss version="2.0"><channel><title>${title}</title><link>${url}</link><description>${disclaimer}</description><lastBuildDate>${new Date(date).toUTCString()}</lastBuildDate>${entries}</channel></rss>`
+    : `<rss version="2.0"><channel><title>${title}</title><link>${url}</link><description>${escapeXml(data.json.description)}</description><lastBuildDate>${new Date(date).toUTCString()}</lastBuildDate>${entries}</channel></rss>`
   return '<?xml version="1.0" encoding="utf-8"?>'+content
 }
