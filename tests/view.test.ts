@@ -36,3 +36,14 @@ test('populated SQLite rows use integer hour slots and serialize to client compo
     assert.equal(hourlyTotals(row,Date.now(),row.hours)[22].state,'正常')
   }finally{rmSync(dir,{recursive:true,force:true})}
 })
+
+import {statusLabel} from '../lib/status-label.ts'
+import {translator} from '../lib/i18n.ts'
+test('service rows use one short status label and keep both causes',()=>{
+  const t=translator('zh-TW')
+  assert.equal(statusLabel(t,'異常','TLS 憑證已過期 · HTTP 503'),'HTTP 503 · 憑證過期')
+  assert.equal(statusLabel(t,'降級','TLS 憑證已過期'),'憑證過期')
+  assert.equal(statusLabel(t,'停機','HTTP 503'),'公告停機')
+  assert.equal(statusLabel(t,'未知','HTTP 503'),'未知')
+  for(const lang of ['en','vi'] as const) assert.doesNotMatch(statusLabel(translator(lang),'異常','TLS 憑證已過期 · HTTP 503'),/\p{Script=Han}/u)
+})

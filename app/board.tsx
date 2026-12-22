@@ -4,7 +4,8 @@ import {useEffect,useState,type MouseEvent} from 'react'
 import type {BoardData} from '../lib/board'
 import {viewFromUrl,viewUrl,type View} from '../lib/view'
 import {Activity, ArrowUpRight, BookOpen, Building2, Globe, Mail, Network, type LucideIcon} from 'lucide-react'
-import {translator,translateError} from '../lib/i18n'
+import {statusLabel} from '../lib/status-label'
+import {translator} from '../lib/i18n'
 import {title,disclaimer,description} from '../lib/site'
 import Language from './language'
 import History from './history'
@@ -66,8 +67,7 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
   const items = rows.map(row => {
     const last = row.last
     const status = row.override ? (row.override.kind==='blocked'?'公告封鎖':'停機') : !last || Math.max(now,staleAt) - last.at > 180000 ? '未知' : last.degraded ? '降級' : last.up ? '正常' : '異常'
-    const label=status==='降級' ? (last?.error==='TLS 憑證已過期'?'憑證過期':'憑證異常')
-      : status==='異常' && last?.error==='連線逾時'?'連線逾時':status==='停機'?'公告停機':status
+    const label=statusLabel(t,status,last?.error)
     return { row, last, status, label }
   })
   const latest = Math.max(...items.map(i => i.last?.at ?? 0))
@@ -92,7 +92,7 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
       ...(site && {relatedLink:[site+'/feed/rss',site+'/api/status/summary.json']}),
       dateModified:latest ? new Date(latest).toISOString() : undefined,
       mainEntity:{'@type':'ItemList',itemListElement:items.map(({row,label},i)=>({
-        '@type':'ListItem',position:i+1,name:t(row.name)+' · '+t(label),url:canonical && canonical+'#service-'+row.id
+        '@type':'ListItem',position:i+1,name:t(row.name)+' · '+label,url:canonical && canonical+'#service-'+row.id
       }))}
     }).replaceAll('<',String.fromCharCode(92)+'u003c')}} />
     <header>
@@ -120,18 +120,16 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
       <div className="section-heading">
         <h2><Icon size={17} aria-hidden="true"/>{t(group)}</h2>
       </div>
-      <ul>{entries.map(({row, last, status,label}) =>
+      <ul>{entries.map(({row,status,label}) =>
         <li key={row.id} id={'service-'+row.id}>
           <div className="service">
             <div className="service-label">
-              {row.override || row.id === 'mx' ? <span className="name">{t(row.name)}</span> : <a className="name" href={row.url}>{t(row.name)}<ArrowUpRight size={14} aria-hidden="true"/></a>}
+              {row.id==='mx' && !row.override ? <span className="name">{t(row.name)}</span> :
+                <a className="name" href={row.override?.source??row.url} title={row.override?t('學校公告'):undefined}>{t(row.name)}<ArrowUpRight size={14} aria-hidden="true"/></a>}
               {row.id==='siw' && <small>{t('主要入口')}</small>}
-              {status === '未知' && <small>{t(last ? '超過 3 分鐘沒有新的檢查結果。' : '尚未取得檢查結果。')}</small>}
-              {status==='異常' && last?.error && last.error!=='連線逾時' &&
-                <small>{translateError(t,last.error)}</small>}
             </div>
-            <span className="status" data-state={status}>{t(label)}</span>
-            <History now={now} month={month} row={row} locale={locale} />
+            <span className="status" data-state={status}>{label}</span>
+            <History now={now} month={month} row={row} locale={locale} status={status}/>
           </div>
           {alerts.filter(n=>n.serviceId===row.id).map(n=>n.detail ?
             <details className="school-report" id={'notice-'+n.id} key={n.id}>
@@ -140,7 +138,6 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
               <p>{n.reason} · {n.action}</p><p>{n.detail}</p>
             </details> :
             <small id={'notice-'+n.id} key={n.id}>{t('學校已通報')}</small>)}
-          {row.override && <p>{t(row.override.reason)} <a href={row.override.source}>{t('學校公告')}</a></p>}
         </li>
       )}</ul>
     </section>)}

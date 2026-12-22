@@ -65,3 +65,4 @@
 .ranges a[aria-current] { background:white; color:#153e54; box-shadow:0 1px 3px #19384924; font-weight:600 }
 .legend div { margin-left:auto }
 @media(max-width:760px){.legend div { width:100% }}
+.history-note { grid-column:1 / -1; padding:8px 0 0; overflow-wrap:anywhere }
