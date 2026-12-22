@@ -40,13 +40,17 @@ export function daily({override}:Pick<Row,'override'>,now:number,archive:{day:nu
     const bin=bins[item.day-first]
     if(bin) Object.assign(bin,{up:item.healthy,degraded:item.degraded,down:item.down})
   }
-  return states(bins,override,now)
+  return states(bins,override,now,.01)
 }
 
-function states(bins:Bin[],override:Row['override'],now:number){
+// A day holds about 1,440 checks, so isolated failures within the tolerance keep its bar color. Counts stay exact.
+function states(bins:Bin[],override:Row['override'],now:number,tolerance=0){
   return bins.map(bin => {
+    const allowed=(bin.up+bin.degraded+bin.down)*tolerance
+    const degraded=bin.down+bin.degraded>allowed
+    const down=bin.down>allowed || (degraded && bin.down>0 && bin.degraded<=allowed)
     const stopped = override && (override.since < bin.to || (bin.to === now && override.since === now))
-    const state = stopped ? (override?.kind==='blocked'?'公告封鎖':'公告停機') : bin.down ? (bin.up || bin.degraded ? '部分異常' : '異常') : bin.degraded ? '降級' : bin.up ? '正常' : '無資料'
+    const state = stopped ? (override?.kind==='blocked'?'公告封鎖':'公告停機') : down ? (bin.up || bin.degraded ? '部分異常' : '異常') : degraded ? '降級' : bin.up ? '正常' : '無資料'
     return {...bin, state}
   })
 }

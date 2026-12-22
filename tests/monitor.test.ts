@@ -199,3 +199,16 @@ test('certificate-only failures are degraded, failed retries remain down', async
     await assert.rejects(fetch(target.url))
   } finally { tls.close() }
 })
+
+test('a round where everything fails is only recorded when the monitor itself is online',async()=>{
+  const {snapshot}=await import('../lib/store.ts')
+  const down=['a','b','c'].map(id=>({id:'offline-'+id,name:id,group:'test',url:'http://127.0.0.1:1/'}))
+  const recorded=()=>snapshot(down).map(r=>r.history.length)
+  await collect(down,async()=>false)
+  assert.deepEqual(recorded(),[0,0,0])
+  await collect(down,async()=>true)
+  assert.deepEqual(recorded(),[1,1,1])
+  const partial=[...down.slice(1),{...down[0],url:service("/ok").url}].map(s=>({...s,id:'partial-'+s.id}))
+  await collect(partial,async()=>false)
+  assert.deepEqual(snapshot(partial).map(r=>r.history.length),[1,1,1])
+})

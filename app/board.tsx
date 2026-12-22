@@ -2,7 +2,7 @@
 
 import {useEffect,useState,type MouseEvent} from 'react'
 import type {BoardData} from '../lib/board'
-import {viewFromUrl,viewUrl,type View} from '../lib/view'
+import {timestamp,viewFromUrl,viewUrl,type View} from '../lib/view'
 import {Activity, ArrowUpRight} from 'lucide-react'
 import {statusLabel} from '../lib/status-label'
 import {translator} from '../lib/i18n'
@@ -26,7 +26,7 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
     event.preventDefault()
     const url=viewUrl(new URL(location.href),change)
     if(url.href===location.href) return
-    setView({locale,month,...change})
+    setView(view=>({...view,...change}))
     window.history.pushState(null,'',url)
   }
 
@@ -68,9 +68,7 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
     return { row, last, status, label }
   })
   const latest = Math.max(...items.map(i => i.last?.at ?? 0))
-  const time = new Date(latest).toLocaleString(locale, {
-    timeZone:'Asia/Taipei', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
-  })
+  const time = timestamp(latest,locale)
   const healthy = items.filter(i => i.status === '正常').length
   const sections = [...new Set(items.map(i => i.row.group))].map(group => {
     const entries=items.filter(i=>i.row.group===group)

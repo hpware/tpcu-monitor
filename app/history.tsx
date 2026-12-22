@@ -1,4 +1,5 @@
 import {translator,translateError,type Locale} from '../lib/i18n'
+import {timestamp} from '../lib/view'
 import {daily,hourlyTotals} from '../lib/history'
 import {useState} from 'react'
 import type {BoardData} from '../lib/board'
@@ -34,7 +35,7 @@ export default function History({row,locale,month,now,status}:{status:string;now
     {open && <div className="history-scroll" role="region" aria-label={name} tabIndex={0}>
       <table aria-label={name + t('（各時段檢查次數）')}>
         {last && <caption>{t('最後檢查')} <time dateTime={new Date(last.at).toISOString()}>
-          {new Date(last.at).toLocaleString(locale,{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}
+          {timestamp(last.at,locale)}
         </time> {t('（臺灣時間）')}</caption>}
         <thead><tr>
           <th scope="col">{t('臺灣時間')}</th><th scope="col">{t('狀態')}</th>

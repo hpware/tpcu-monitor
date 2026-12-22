@@ -96,11 +96,20 @@ export async function probe(service:Service):Promise<Sample> {
   return {at,...result,ms:Math.round(performance.now()-start)}
 }
 
-export async function collect(services: Service[]): Promise<void> {
-  await Promise.all(
-    services.map(async (service) => {
-      const sample = await probe(service);
-      saveSample(service.id, sample);
-    }),
-  );
+async function online():Promise<boolean> {
+  try {
+    // Any verified HTTPS response proves connectivity, whatever its status.
+    await fetch('https://www.gstatic.com/generate_204',{method:'HEAD',signal:AbortSignal.timeout(5000)})
+    return true
+  } catch { return false }
+}
+
+export async function collect(services: Service[], reachable = online): Promise<void> {
+  const samples = await Promise.all(services.map(probe))
+  // When everything fails at once, rule out the monitor's own connection before blaming the services.
+  if (samples.length > 2 && samples.every(s=>!s.up) && !await reachable()) {
+    console.error('Monitor is offline, discarding this round')
+    return
+  }
+  samples.forEach((sample,i)=>saveSample(services[i].id,sample))
 }

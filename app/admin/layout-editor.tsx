@@ -167,7 +167,7 @@ export default function LayoutEditor({layout,...manager}:ComponentProps<typeof M
         return <li key={id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)_12rem_auto_auto]">
           <Status state={row.status}/>
           <span className="min-w-0 wrap-anywhere">{row.name}</span>
-          <Button asChild variant="ghost" size="icon" title="服務設定" className="sm:order-last">
+          <Button asChild variant="ghost" size="icon" title="服務設定" className="justify-self-end sm:order-last">
             <a href={'#'+id} aria-label={'服務設定 '+row.name}><Settings2/></a>
           </Button>
           <select className="col-span-2 h-9 w-full min-w-0 rounded-md border bg-card px-2 sm:col-span-1" aria-label={row.name+' 分類'} value={name} onChange={e=>move(id,e.target.value)}>

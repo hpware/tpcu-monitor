@@ -29,12 +29,12 @@ footer nav button:disabled { opacity:.6; cursor:wait }
 li { overflow-wrap:anywhere }
 .board {
   width:min(820px, 100% - 48px);
-  margin:clamp(28px,5vw,64px) auto 32px;
+  margin:clamp(24px,4vw,44px) auto 32px;
   color:#192d40;
   font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
   font-variant-numeric:tabular-nums;
 }
-.board h1,.overview,.overview p,.overview strong,.board h2,.legend,.legend div,.legend div span,.status,footer {
+.board h1,.overview,.overview p,.overview strong,.board h2,.legend,.legend div,.legend div span,footer {
   display:flex; align-items:center; gap:9px
 }
 .board h1 { font-size:clamp(19px,3.4vw,27px); letter-spacing:.01em; line-height:1.4; gap:12px; text-wrap:balance }
@@ -58,8 +58,8 @@ i[data-state="部分異常"] { background:#e37132 }
 i[data-state="異常"] { background:#d84649 }
 i[data-state="公告停機"] { background:#875174 }
 i[data-state="無資料"] { background:#e1e7ed }
-.board section {
-  margin-top:22px;
+.board > section {
+  margin-top:16px;
   scroll-margin-top:20px;
   border:1px solid #dce4eb;
   border-radius:12px;
@@ -70,27 +70,31 @@ i[data-state="無資料"] { background:#e1e7ed }
   align-items:center;
   justify-content:space-between;
   gap:4px 14px;
-  padding:12px 18px;
+  padding:9px 18px;
   border-radius:11px 11px 0 0;
   background:#f6f8fa;
 }
 .board h2 { font-size:15px; color:#23394e; padding:0; font-weight:650 }
 .board h2 svg { color:#546c83; flex:none }
-.board section ul { border-color:#e3e9ee; display:grid; grid-template-columns:minmax(0,1fr) minmax(12rem,1.35fr) fit-content(16rem); column-gap:16px }
-.board section li { padding:12px 18px; scroll-margin-top:20px; border-color:#e9eef2; grid-column:1/-1; display:grid; grid-template-columns:subgrid }
-.board section li > :not(.service) { grid-column:1/-1 }
-.board section li:last-child { border-bottom:0; border-radius:0 0 11px 11px }
-.board section li:target { background:#f2f7fb }
+.board > section ul { border-color:#e3e9ee; display:grid; grid-template-columns:minmax(0,1fr) fit-content(12rem) 22rem; column-gap:20px }
+.board > section li { padding:9px 18px; scroll-margin-top:20px; border-color:#e9eef2; grid-column:1/-1; display:grid; grid-template-columns:subgrid }
+.board > section li > :not(.service) { grid-column:1/-1 }
+.board > section li:last-child { border-bottom:0; border-radius:0 0 11px 11px }
+.board > section li:target { background:#f2f7fb }
 .service { grid-column:1/-1; display:grid; grid-template-columns:subgrid; align-items:center }
 .service-label { display:flex; align-items:baseline; gap:2px 12px; flex-wrap:wrap; min-width:0 }
 .service-label small { font-size:13px; color:#55687b }
 .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 .name { color:inherit; font-size:15px; font-weight:500; line-height:1.6 }
-a.name { padding:8px 0; margin:-8px 0; text-decoration:none }
-.name svg { margin-left:4px; color:#7b8da0; vertical-align:-1px }
+a.name { position:relative; padding:8px 18px 8px 0; margin:-8px 0; text-decoration:none }
+.name svg { position:absolute; margin:5px 0 0 4px; color:#7b8da0 }
+@media(hover:hover){
+  .name svg { opacity:0 }
+  .name:is(:hover,:focus-visible) svg { opacity:1 }
+}
 .name:hover:is(a) { color:#1258ab; text-decoration:underline }
-.status { grid-column:3; grid-row:1; justify-self:end; justify-content:flex-end; text-align:end; text-wrap:balance; gap:7px; font-size:14px; font-weight:550; color:#087254; line-height:1.45 }
-.status::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; flex:none }
+.status { grid-column:2; grid-row:1; justify-self:end; text-align:end; text-wrap:balance; font-size:14px; font-weight:550; color:#087254; line-height:1.45 }
+.status::before { content:""; display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:50%; background:currentColor; vertical-align:2px }
 .status[data-state="降級"] { color:#976000 }
 .status[data-state="異常"] { color:#b52c32 }
 .status[data-state="停機"] { color:#7a3f65 }
@@ -106,17 +110,16 @@ a.name { padding:8px 0; margin:-8px 0; text-decoration:none }
   .overview { padding:10px 12px; gap:3px }
   .overview small { font-size:12px }
   .legend div { gap:4px 10px; font-size:12px }
-  .board section { margin-top:16px }
-  .board section li,.section-heading { padding:11px 13px }
+  .board > section { margin-top:14px }
+  .board > section li,.section-heading { padding:11px 13px }
   .section-heading { align-items:flex-start; flex-direction:column }
   .service-label { flex-direction:column; align-items:flex-start }
-  .board section ul { grid-template-columns:minmax(0,1fr) fit-content(60%); column-gap:10px }
-  .status { grid-column:2; justify-self:end }
+  .board > section ul { grid-template-columns:minmax(0,1fr) fit-content(60%); column-gap:10px }
   .board footer { font-size:13px; gap:6px 12px }
   .board footer > span { width:100% }
 }
-.board section li > small, .board section li p { font-size:14px; line-height:1.65; color:#47596b }
-.board section li time { white-space:nowrap }
+.board > section li > small, .board > section li p { font-size:14px; line-height:1.65; color:#47596b }
+.board > section li time { white-space:nowrap }
 .board .overview p { row-gap:4px }
 .board .overview strong { flex-wrap:nowrap }
 .board .overview strong::before { flex:none }
@@ -136,6 +139,8 @@ a.name { padding:8px 0; margin:-8px 0; text-decoration:none }
 .heading .languages a:hover { background:#f4f7fa }
 .heading .languages a[aria-current] { background:#edf3f7; color:#183d54; font-weight:600 }
 .board footer nav form { padding:0 }
+/* Keep the empty toast container out of the footer row. */
+.board footer > section { position:absolute }
 .school-report { margin-top:4px; font-size:14px; color:#47596b }
 .school-report summary { cursor:pointer; color:#1258ab }
 i[data-state="公告封鎖"] { background:#c25b15 }
