@@ -66,6 +66,7 @@ For Authentik, select the per-provider issuer mode. Register the exact redirect 
 
 Recreate the Compose web container after updating configuration with `docker compose up -d --no-build --force-recreate web`. Missing settings disable admin access while the status page stays public. Sessions last up to an hour and end sooner when the ID token expires. Use 登入 in the footer to sign in, 管理 to open the Traditional Chinese dashboard, and 登出 to sign out. Signed-out visits to /admin redirect to /. Search indexing is off unless SITE_URL is set and ALLOW_INDEXING=true.
 
+* Use 服務管理 → 新增裝置 to add a name, category and public HTTP or HTTPS URL. The worker reloads devices each minute. Credentials, local addresses and private network destinations are unsupported. URLs are public, so never include tokens. Disable monitoring to stop checks.
 * In 服務管理 → 編排狀態頁, choose a section for each service and use the arrows to order sections and rows. Use the pencil to rename a section or the trash icon to delete it. Choose a destination for any remaining services. Save with 儲存編排. Custom section names appear as entered in every language. 不顯示 hides a row on the public board only. Checks and feeds continue. OpenStatus feed IDs and groups stay stable.
 * Disable a service to stop probes and hide it from public results and feeds. Re-enable it to restore it.
 * Pin a shutdown (公告停機) or access block (公告封鎖) with a reason and a verified school announcement. The server checks the HTTPS hostname and path. The pin suspends checks until cleared. The [Moodle notice](https://aao.tpcu.edu.tw/p/406-1016-90579,r113.php?Lang=zh-tw) is seeded once.
@@ -75,7 +76,7 @@ Recreate the Compose web container after updating configuration with `docker com
 
 Every minute, the worker checks each enabled address in [the service list](lib/services.ts), skipping services with a pinned shutdown. It checks the login pages, mail, library and other campus sites directly. The school’s IT directory is never fetched to discover services. The IT office homepage (cc.tpcu.edu.tw) has its own availability check.
 
-The public page shows 24 hours of history. Four alternate login addresses are tracked separately for diagnostics. If the last check is more than three minutes old, the page shows 未知.
+The public page defaults to 30 Taiwan calendar days. Select 24 hours for hourly details. The worker rolls expired minute checks into daily totals. Older data that was previously discarded cannot be reconstructed. Four alternate login addresses are tracked separately for diagnostics. If the last check is more than three minutes old, the page shows 未知.
 
 HTTP checks follow redirects and require a final 2xx within ten seconds. Certificate errors on the configured origin trigger a separate, credential-free diagnostic GET with certificate validation disabled for that request. A successful retry means degraded. This cannot authenticate the responding server or verify sign-in. Mail DNS checks MX records.
 

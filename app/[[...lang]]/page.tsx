@@ -16,13 +16,14 @@ const icons:Record<string,LucideIcon> = {
   校務行政:Building2, 校園網站:Globe, 學習資源:BookOpen, 帳號與郵件:Mail, 校園網路:Network
 }
 
-export default async function Page({params}:PageProps) {
+export default async function Page({params,searchParams}:PageProps & {searchParams:Promise<{range?:string}>}) {
+  const month=(await searchParams).range!=='24h'
   const locale=await pageLocale(params)
   const t=translator(locale)
   const site=origin()
   const canonical=site?site+'/'+(locale==='zh-TW'?'zh':locale):undefined
   const loggedIn=valid((await cookies()).get(cookieName)?.value)
-  const rows = snapshot(arranged().filter(service => enabled(service.id) && service.group !== hidden))
+  const rows = snapshot(arranged().filter(service => enabled(service.id) && service.group !== hidden),month)
   const now = Date.now()
   const alerts=notices()
   const items = rows.map(row => {
@@ -52,7 +53,7 @@ export default async function Page({params}:PageProps) {
   const health = down ? '異常' : degraded ? '降級' : unknown || pinned+blocked===rows.length ? '未知' : '正常'
   return <main className="board">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
-      '@context':'https://schema.org','@type':'WebPage',name:t(title),url:canonical,inLanguage:locale,description:t('臺北城市科技大學非官方連線監測。查看校務系統、電子郵件與學習資源近 24 小時的檢查結果及停機公告。'),
+      '@context':'https://schema.org','@type':'WebPage',name:t(title),url:canonical,inLanguage:locale,description:t('臺北城市科技大學非官方連線監測。查看校務系統、電子郵件與學習資源近 30 天的檢查結果及停機公告。'),
       ...(site && {relatedLink:[site+'/feed/rss',site+'/api/status/summary.json']}),
       dateModified:latest ? new Date(latest).toISOString() : undefined,
       mainEntity:{'@type':'ItemList',itemListElement:items.map(({row,status},i)=>({
@@ -72,7 +73,11 @@ export default async function Page({params}:PageProps) {
       </div>
     </header>
     <div className="legend">
-      <span>{t('近 24 小時，每格 1 小時。點選查看紀錄。')}</span>
+      <nav className="ranges" aria-label={t('歷史紀錄')}>
+        <a href="?range=24h" aria-current={!month?'page':undefined}>{t('24 小時')}</a>
+        <a href="?range=30d" aria-current={month?'page':undefined}>{t('30 天')}</a>
+      </nav>
+      <span>{t(month?'每格 1 天':'每格 1 小時')}</span>
       <div>{['正常','降級','部分異常','異常','公告停機',...(blocked?['公告封鎖']:[]),'無資料'].map(s=><span key={s}><i data-state={s}/>{t(s)}</span>)}</div>
     </div>
     {sections.map(({group,icon:Icon,entries,sharedWarning}) =>
@@ -91,7 +96,7 @@ export default async function Page({params}:PageProps) {
                 <small className={status==='降級' && sharedWarning?'visually-hidden':undefined}>{translateError(t,last.error)}</small>}
             </div>
             <span className="status" data-state={status}>{t(status === '異常' && last?.error === '連線逾時' ? '連線逾時' : status === '停機' ? '公告停機' : status)}</span>
-            <History row={row} now={now} locale={locale} />
+            <History month={month} row={row} now={now} locale={locale} />
           </div>
           {alerts.filter(n=>n.serviceId===row.id).map(n=>n.detail ?
             <details className="school-report" id={'notice-'+n.id} key={n.id}>

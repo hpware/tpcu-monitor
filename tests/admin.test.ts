@@ -176,3 +176,47 @@ test('built-in sections can be renamed or deleted without losing services or ret
   assert.equal((await save(allHidden)).status,204)
   assert.deepEqual(placement().sections,allHidden.sections)
 })
+
+import {POST as addDevice} from '../app/api/admin/devices/route.ts'
+import {catalog,deviceUrl} from '../lib/devices.ts'
+import {dailyCounts} from '../lib/store.ts'
+import {daily} from '../lib/history.ts'
+
+test('new devices join the worker catalog, placement and feeds with stable IDs',async()=>{
+  process.env.SITE_URL='https://monitor.example'
+  const key=issue(60)
+  const before=placement()
+  const group=before.sections[0].name
+  const send=(url:string,auth=key)=>addDevice(new Request('https://monitor.example/api/admin/devices',{method:'POST',
+    headers:{origin:'https://monitor.example',cookie:cookieName+'='+auth},body:JSON.stringify({name:'新裝置',group,url})}))
+  const url='https://device.example.org/status'
+  assert.equal((await send(url,'bad')).status,401)
+  for(const invalid of ['http://localhost','http://127.1','http://[::1]','http://[::ffff:192.168.0.2]','http://10.0.0.1','https://user:secret@device.example.org','file:///etc/hosts']){
+    assert.equal(deviceUrl(invalid),null)
+    assert.equal((await send(invalid)).status,400)
+  }
+  const result=await send(url)
+  assert.equal(result.status,201)
+  const {id}=await result.json()
+  assert.equal(catalog().find(s=>s.id===id)?.url,url)
+  assert.equal(arranged().find(s=>s.id===id)?.group,group)
+  assert.equal(placement().revision,before.revision+1)
+  assert.equal((await send(url)).status,409)
+  assert.ok(feeds().json.monitors.some(m=>m.id>10000&&m.name==='新裝置'))
+  execFileSync(process.execPath,['--input-type=module','-e',"import {catalog} from './lib/devices.ts'; if(!catalog().some(s=>s.name==='新裝置'))process.exit(1)"])
+})
+
+test('30 Taipei calendar days combine archived and raw checks without double counting',()=>{
+  const now=Date.now()
+  const day=86400000
+  const midnight=Math.floor((now+28800000)/day)*day-28800000
+  for(const [at,up] of [[midnight-30*day,true],[midnight-29*day,false],[midnight-day,true],[midnight-1,false],[midnight,true]] as const)
+    saveSample('sample-test',{at,up,ms:5})
+  const bins=daily({override:null},now,dailyCounts('sample-test',now))
+  assert.equal(bins.length,30)
+  assert.equal(bins[0].state,'異常')
+  assert.equal(bins[1].state,'無資料')
+  assert.equal(bins[28].state,'部分異常')
+  assert.equal(bins[29].state,'正常')
+  assert.equal(bins.reduce((sum,b)=>sum+b.up+b.down,0),4)
+})

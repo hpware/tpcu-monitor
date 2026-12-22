@@ -1,5 +1,5 @@
 import {enabled,snapshot,notices} from './store.ts'
-import {services} from './services.ts'
+import {catalog} from './devices.ts'
 import {origin} from './session.ts'
 import {title,disclaimer} from './site.ts'
 
@@ -11,13 +11,13 @@ const groupNames=['新校務系統','舊校務系統','學習服務','信箱','�
 
 export function feeds(){
   const url=origin() || 'http://127.0.0.1:'+(process.env.TPCU_PORT || '43178')
-  const rows=snapshot(services.filter(s=>enabled(s.id)),true)
+  const rows=snapshot(catalog().filter(s=>enabled(s.id)),true)
   const now=Date.now()
   const updatedAt=new Date(Math.max(0,...rows.flatMap(r=>[r.override?.since??0,r.history[0]?.at??0]))).toISOString()
   const monitors=rows.map(r=>{
     const last=r.history[0]
     const status=r.override?'error':!last || now-last.at>180000?'unknown':last.degraded?'degraded':last.up?'success':'error'
-    return {id:ids.indexOf(r.id)+1,name:r.name,description:r.override?.kind==='blocked'?'公告封鎖 · '+r.override.reason:r.override?.reason || last?.error || new URL(r.url).hostname,status}
+    return {id:r.id.startsWith('device-')?10000+Number(r.id.slice(7)):ids.indexOf(r.id)+1,name:r.name,description:r.override?.kind==='blocked'?'公告封鎖 · '+r.override.reason:r.override?.reason || last?.error || new URL(r.url).hostname,status}
   })
   const pageComponents=monitors.map(({id,name,description},order)=>({
     id:componentIds[id-1]??id,name,description,monitorId:id,order,groupId:groups[id-1]??6,groupOrder:groups[id-1]??6

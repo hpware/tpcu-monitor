@@ -17,6 +17,12 @@ export function db() {
     );
     CREATE TABLE IF NOT EXISTS overrides (id TEXT PRIMARY KEY, value TEXT);
     CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, expires INTEGER);
+    CREATE TABLE IF NOT EXISTS devices (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, url TEXT UNIQUE NOT NULL, category TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS daily (id TEXT, day INTEGER, healthy INTEGER, degraded INTEGER, down INTEGER, PRIMARY KEY(id,day));
+    CREATE TRIGGER IF NOT EXISTS archive_sample BEFORE DELETE ON samples BEGIN
+      INSERT INTO daily VALUES(OLD.id,(OLD.at+28800000)/86400000,OLD.up=1,OLD.up=2,OLD.up=0)
+      ON CONFLICT(id,day) DO UPDATE SET healthy=healthy+excluded.healthy,degraded=degraded+excluded.degraded,down=down+excluded.down;
+    END;
     CREATE TABLE IF NOT EXISTS placement (id INTEGER PRIMARY KEY, revision INTEGER, layout TEXT);
     CREATE TABLE IF NOT EXISTS disabled (id TEXT PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS resumed (id TEXT PRIMARY KEY, at INTEGER);
@@ -40,6 +46,7 @@ export function db() {
     reason:'因資安風險升高，教資中心已全面停止 Moodle 校內與校外服務，後續不再開放。',
     source:'https://aao.tpcu.edu.tw/p/406-1016-90579,r113.php?Lang=zh-tw'
   }))
+  sql.exec("CREATE INDEX IF NOT EXISTS daily_age ON daily(day)")
   connection = sql
   return sql
 }
@@ -59,6 +66,7 @@ export function saveSample(id:string, sample:Sample) {
   if (resumed) db().prepare("DELETE FROM resumed WHERE id=?").run(id)
   db().prepare('INSERT OR REPLACE INTO samples VALUES (?,?,?,?,?)').run(id,sample.at,sample.degraded ? 2 : +sample.up,sample.ms,sample.error ?? null)
   db().prepare('DELETE FROM samples WHERE id=? AND at<?').run(id,Date.now()-86400000)
+  db().prepare("DELETE FROM daily WHERE day < ?").run(Math.floor((Date.now()+28800000)/86400000)-29)
 }
 export function snapshot(services:Service[], latestOnly=false):Row[] {
   const since = Date.now()-86400000
@@ -76,4 +84,15 @@ export function setEnabled(id:string,value:boolean){
 }
 export function notices(){
   return db().prepare('SELECT * FROM notices ORDER BY time DESC,id DESC').all() as unknown as Notice[]
+}
+
+// Read both sides of the minute-to-day rollover in one consistent SQLite snapshot.
+export function dailyCounts(id:string,now:number){
+  return db().prepare(`
+    SELECT day, SUM(healthy) AS healthy, SUM(degraded) AS degraded, SUM(down) AS down FROM (
+      SELECT day,healthy,degraded,down FROM daily WHERE id=?
+      UNION ALL
+      SELECT (at+28800000)/86400000 AS day, up=1, up=2, up=0 FROM samples WHERE id=? AND at<=?
+    ) GROUP BY day
+  `).all(id,id,now) as {day:number;healthy:number;degraded:number;down:number}[]
 }

@@ -1,10 +1,10 @@
 import {isIP} from 'node:net'
 import {authorized} from '../../../../lib/session.ts'
 import {db} from '../../../../lib/store.ts'
-import {services} from '../../../../lib/services.ts'
+import {catalog} from '../../../../lib/devices.ts'
 
 const result=(status:number)=>new Response(null,{status})
-const validService=(id:unknown)=>services.some(s=>s.id===id)
+const validService=(id:unknown)=>catalog().some(s=>s.id===id)
 
 export async function POST(req:Request){
   if(!authorized(req)) return result(401)

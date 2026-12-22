@@ -7,7 +7,7 @@ export async function generateMetadata({params}:PageProps){
   const locale=await pageLocale(params)
   const t=translator(locale)
   const url=origin()
-  const description=t('臺北城市科技大學非官方連線監測。查看校務系統、電子郵件與學習資源近 24 小時的檢查結果及停機公告。')
+  const description=t('臺北城市科技大學非官方連線監測。查看校務系統、電子郵件與學習資源近 30 天的檢查結果及停機公告。')
   return {title:t(title),description,robots:{index:!!url && process.env.ALLOW_INDEXING==='true',follow:true},
     openGraph:{title:t(title),description,locale:{en:'en_US',vi:'vi_VN','zh-TW':'zh_TW'}[locale],type:'website'},
     ...(url && {metadataBase:new URL(url),alternates:{canonical:locale==='zh-TW'?'/zh':'/'+locale,languages:{'zh-TW':'/zh',en:'/en',vi:'/vi','x-default':'/'},types:{

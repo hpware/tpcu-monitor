@@ -9,7 +9,7 @@ RUN node -e "fetch('https://registry.npmjs.org/pnpm/-/pnpm-10.32.1.tgz').then(as
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm build
+RUN pnpm build && mkdir worker-deps && cp -RL node_modules/ipaddr.js worker-deps/
 
 FROM node:26-bookworm-slim
 WORKDIR /app
@@ -17,6 +17,7 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 DAT
 RUN mkdir /data && chown node:node /data
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/worker-deps/ipaddr.js ./node_modules/ipaddr.js
 COPY lib ./lib
 COPY worker.ts ./
 USER node

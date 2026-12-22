@@ -8,6 +8,7 @@ import {Button} from './components/ui/button'
 import {Input} from './components/ui/input'
 import {Card} from './components/ui/card'
 import Manager from './manager'
+import AddDevice from './add-device'
 
 type Layout={revision:number;sections:Section[]}
 function Arrows({name,index,count,move}:{name:string;index:number;count:number;move:(delta:number)=>void}){
@@ -29,7 +30,7 @@ export default function LayoutEditor({layout,...manager}:ComponentProps<typeof M
   const [busy,setBusy]=useState(false)
   const router=useRouter()
   if(!draft) return <>
-    <div className="mb-3 flex justify-end"><Button variant="outline" onClick={()=>setDraft(layout)}><ListOrdered/>編排狀態頁</Button></div>
+    <div className="mb-3 flex flex-wrap justify-end gap-2"><Button variant="outline" onClick={()=>setDraft(layout)}><ListOrdered/>編排狀態頁</Button><AddDevice sections={layout.sections}/></div>
     <Manager {...manager}/>
   </>
   const {sections,revision}=draft

@@ -1,19 +1,21 @@
+import {catalog} from './devices.ts'
 import {services} from './services.ts'
 import {db} from './store.ts'
 
 export type Section={name:string; ids:string[]}
 export const hidden='舊校務節點'
-const byId=new Map(services.map(s=>[s.id,s]))
+const index=()=>new Map(catalog().map(s=>[s.id,s]))
 const names=[...new Set(services.map(s=>s.group))].filter(g=>g!==hidden).concat(hidden)
 
 export function validLayout(input:unknown):input is Section[]{
-  if(!Array.isArray(input)||input.length>names.length+services.length) return false
+  const byId=index()
+  if(!Array.isArray(input)||input.length>names.length+byId.size) return false
   const remaining=new Set(byId.keys())
   const seen=new Set<string>()
   for(const section of input){
     const {name,ids}=section??{}
     if(typeof name!=='string'||!name.trim()||name.trim()!==name||name==="不顯示"||name.length>40||
-      seen.has(name)||!Array.isArray(ids)||ids.length>services.length) return false
+      seen.has(name)||!Array.isArray(ids)||ids.length>byId.size) return false
     seen.add(name)
     for(const id of ids) if(!remaining.delete(id)) return false
   }
@@ -21,6 +23,7 @@ export function validLayout(input:unknown):input is Section[]{
 }
 
 export function placement(){
+  const byId=index()
   const saved=db().prepare('SELECT revision, layout FROM placement WHERE id=1').get()
   const sections:Section[]=saved?JSON.parse(String(saved.layout)):[]
   // Retain manual order across catalog additions and removals.
@@ -38,5 +41,6 @@ export function placement(){
 }
 
 export function arranged(sections=placement().sections){
+  const byId=index()
   return sections.flatMap(({name,ids})=>ids.map(id=>({...byId.get(id)!,group:name})))
 }

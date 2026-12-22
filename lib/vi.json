@@ -1,7 +1,7 @@
 {
   "台北城市科技大學內部系統存取狀態": "Trạng thái hệ thống nội bộ TPCU",
   "非監測台北城市科技大學校務系統、Moodle、電子郵件與圖書資源的連線狀態，每分鐘自動檢查。結果僅代表本監測站的觀測，不代表所有使用者的連線情況；實際服務狀態請以學校公告為準。": "Trang giám sát không chính thức kiểm tra hệ thống trường, Moodle, email và thư viện của TPCU mỗi phút. Kết quả chỉ phản ánh quan sát từ trạm này và có thể không đại diện cho mọi người dùng. Vui lòng xem thông báo chính thức của trường để biết trạng thái chính xác.",
-  "臺北城市科技大學非官方連線監測。查看校務系統、電子郵件與學習資源近 24 小時的檢查結果及停機公告。": "Trang giám sát kết nối không chính thức của Đại học Khoa học Kỹ thuật Thành phố Đài Bắc (TPCU). Xem kết quả kiểm tra 24 giờ qua và thông báo ngừng hoạt động cho hệ thống trường, email và tài nguyên học tập.",
+  "臺北城市科技大學非官方連線監測。查看校務系統、電子郵件與學習資源近 30 天的檢查結果及停機公告。": "Trang giám sát kết nối không chính thức của Đại học Khoa học Kỹ thuật Thành phố Đài Bắc (TPCU). Xem kết quả kiểm tra 30 ngày qua và thông báo ngừng hoạt động cho hệ thống trường, email và tài nguyên học tập.",
 
   "正常": "Ổn định",
   "降級": "Suy giảm",
@@ -27,7 +27,12 @@
   "最後檢查": "Kiểm tra lần cuối",
   "（臺灣時間）": "(Giờ Đài Loan)",
   " 檢查": " kiểm tra",
-  "近 24 小時，每格 1 小時。點選查看紀錄。": "24 giờ qua, mỗi ô 1 giờ. Nhấn để xem lịch sử.",
+  "歷史紀錄": "Lịch sử",
+  "24 小時": "24 giờ",
+  "30 天": "30 ngày",
+  "每格 1 天": "Mỗi ô 1 ngày",
+  "每格 1 小時": "Mỗi ô 1 giờ",
+  "過去 30 天紀錄": "Lịch sử 30 ngày qua",
   "學校已通報": "Trường đã thông báo",
   "超過 3 分鐘沒有新的檢查結果。": "Chưa có kết quả kiểm tra mới trong hơn 3 phút.",
   "尚未取得檢查結果。": "Chưa có kết quả kiểm tra.",

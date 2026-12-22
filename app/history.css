@@ -59,3 +59,9 @@
   .history td i { display: none }
   .history-scroll { margin-top: 6px }
 }
+.history[data-month="true"] > summary { grid-template-columns: repeat(30,minmax(0,1fr)) 18px; gap:2px }
+.ranges { display:flex; padding:3px; background:#eef2f6; border-radius:8px; gap:2px }
+.ranges a { padding:6px 10px; border-radius:6px; text-decoration:none; color:#42596e }
+.ranges a[aria-current] { background:white; color:#153e54; box-shadow:0 1px 3px #19384924; font-weight:600 }
+.legend div { margin-left:auto }
+@media(max-width:760px){.legend div { width:100% }}

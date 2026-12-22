@@ -1,5 +1,5 @@
 import { authorized } from '../../../lib/session.ts';
-import { services } from '../../../lib/services.ts';
+import { catalog } from '../../../lib/devices.ts';
 import { setOverride, setEnabled } from '../../../lib/store.ts';
 import type { Override } from '../../../lib/types';
 
@@ -17,7 +17,7 @@ function json(status: number, body: Record<string, unknown>, headers?: Record<st
 
 
 function isKnownServiceId(value: unknown): value is string {
-  return typeof value === 'string' && services.some((service) => service.id === value);
+  return typeof value === 'string' && catalog().some((service) => service.id === value);
 }
 
 function isValidSource(value: unknown): value is string {

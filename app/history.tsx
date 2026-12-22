@@ -1,5 +1,6 @@
 import {translator,type Locale} from '../lib/i18n'
-import { hourly } from '../lib/history'
+import {dailyCounts} from '../lib/store'
+import { daily, hourly } from '../lib/history'
 import type { Row } from '../lib/types'
 import './history.css'
 
@@ -7,17 +8,18 @@ const clock = new Intl.DateTimeFormat('zh-TW', {
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei'
 })
 
-export default function History({row, now, locale}: {row: Row; now: number; locale:Locale}) {
+export default function History({row, now, locale,month}: {month:boolean;row: Row; now: number; locale:Locale}) {
   const t=translator(locale)
   const last = row.history.at(-1)
-  const bins = hourly(row, now).map(bin => {
-    const range = clock.format(bin.from) + '–' + clock.format(bin.to)
+  const calendar=new Intl.DateTimeFormat(locale,{month:'numeric',day:'numeric',timeZone:'Asia/Taipei'})
+  const bins = (month?daily(row,now,dailyCounts(row.id,now)):hourly(row, now)).map(bin => {
+    const range = month?calendar.format(bin.from):clock.format(bin.from) + '–' + clock.format(bin.to)
     const measured = bin.up + bin.down + bin.degraded > 0
     const counts = !measured ? '' : locale!=='zh-TW' ? ` (${t('正常')} ${bin.up}, ${t('降級')} ${bin.degraded}, ${t('異常')} ${bin.down})` : `（正常 ${bin.up} 次，降級 ${bin.degraded} 次，異常 ${bin.down} 次）`
     return {...bin, range, measured, label: range + ' ' + t(bin.state) + counts}
   })
-  const name = t(row.name) + ' ' + t('過去 24 小時紀錄')
-  return <details className="history">
+  const name = t(row.name) + ' ' + t(month?'過去 30 天紀錄':'過去 24 小時紀錄')
+  return <details className="history" data-month={month}>
     <summary aria-label={name}>
       {bins.map((bin, i) => <i key={i} aria-hidden="true" data-state={bin.state} title={bin.label} />)}
       <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">

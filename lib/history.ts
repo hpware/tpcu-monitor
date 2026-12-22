@@ -13,6 +13,25 @@ export function hourly({history, override}: Pick<Row, 'history' | 'override'>, n
     else if (s.up) bin.up++
     else bin.down++
   }
+  return states(bins,override,now)
+}
+
+type Bin={from:number;to:number;up:number;degraded:number;down:number}
+export function daily({override}:Pick<Row,'override'>,now:number,archive:{day:number;healthy:number;degraded:number;down:number}[]){
+  const day=24*hour
+  const first=Math.floor((now+8*hour)/day)-29
+  const bins=Array.from({length:30},(_,i)=>{
+    const from=(first+i)*day-8*hour
+    return {from,to:Math.min(now,from+day),up:0,degraded:0,down:0}
+  })
+  for(const item of archive){
+    const bin=bins[item.day-first]
+    if(bin) Object.assign(bin,{up:item.healthy,degraded:item.degraded,down:item.down})
+  }
+  return states(bins,override,now)
+}
+
+function states(bins:Bin[],override:Row['override'],now:number){
   return bins.map(bin => {
     const stopped = override && (override.since < bin.to || (bin.to === now && override.since === now))
     const state = stopped ? (override?.kind==='blocked'?'公告封鎖':'公告停機') : bin.down ? (bin.up || bin.degraded ? '部分異常' : '異常') : bin.degraded ? '降級' : bin.up ? '正常' : '無資料'

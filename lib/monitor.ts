@@ -1,3 +1,5 @@
+import {get as httpGet} from 'node:http'
+import {destination} from './devices.ts'
 import { Resolver } from 'node:dns/promises'
 import { get } from 'node:https'
 import { saveSample } from './store.ts'
@@ -28,20 +30,36 @@ function retryCertificate(url:URL, signal:AbortSignal):Promise<Result> {
   })
 }
 
-async function check(url:URL, signal:AbortSignal):Promise<Omit<Sample,'at'|'ms'>> {
+async function deviceRequest(url:URL,signal:AbortSignal,verify=true):Promise<Result>{
+  const {address,family}=await destination(url)
+  const request=url.protocol==='https:'?get:httpGet
+  return new Promise((resolve,reject)=>{
+    request(url,{agent:false,signal,family,rejectUnauthorized:verify,
+      lookup:(_host,_options,done)=>done(null,address,family)
+    },response=>{
+      resolve({status:response.statusCode??0,location:response.headers.location})
+      response.destroy()
+    }).on('error',reject)
+  })
+}
+
+async function check(url:URL, signal:AbortSignal,device:boolean):Promise<Omit<Sample,'at'|'ms'>> {
   const origin = url.origin
   let warning:string | undefined
   for (let hop=0; hop<=10; hop++) {
     let result:Result
     try {
-      const response = await fetch(url, {redirect:'manual', signal})
-      result = {status:response.status, location:response.headers.get('location')}
-      await response.body?.cancel().catch(()=>undefined)
+      if(device) result=await deviceRequest(url,signal)
+      else {
+        const response = await fetch(url, {redirect:'manual', signal})
+        result = {status:response.status, location:response.headers.get('location')}
+        await response.body?.cancel().catch(()=>undefined)
+      }
     } catch (err) {
       const code = errorCode(err)
       if (url.protocol !== 'https:' || url.origin !== origin || !certificateErrors.has(code)) throw err
       warning = code === 'CERT_HAS_EXPIRED' ? 'TLS 憑證已過期' : 'TLS 憑證驗證失敗'
-      try { result = await retryCertificate(url,signal) } catch (retryError) {
+      try { result = device?await deviceRequest(url,signal,false):await retryCertificate(url,signal) } catch (retryError) {
         return {up:false,error:warning+' · '+(errorCode(retryError).includes('TIMEOUT') ? '連線逾時' : '連線失敗')}
       }
     }
@@ -68,7 +86,7 @@ export async function probe(service:Service):Promise<Sample> {
       const records = await resolver.resolveMx('tpcu.edu.tw')
       result = {up:records.some(r=>Boolean(r.exchange))}
     } else {
-      result = await check(new URL(service.url),AbortSignal.timeout(10000))
+      result = await check(new URL(service.url),AbortSignal.timeout(10000),service.id.startsWith('device-'))
     }
   } catch (err) {
     const code = errorCode(err)
