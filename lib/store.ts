@@ -83,7 +83,7 @@ export function setEnabled(id:string,value:boolean){
   db().prepare(value?'DELETE FROM disabled WHERE id=?':'INSERT OR IGNORE INTO disabled VALUES (?)').run(id)
 }
 export function notices(){
-  return db().prepare('SELECT * FROM notices ORDER BY time DESC,id DESC').all() as unknown as Notice[]
+  return db().prepare('SELECT * FROM notices ORDER BY time DESC,id DESC').all().map(n=>({...n})) as unknown as Notice[]
 }
 
 // Read both sides of the minute-to-day rollover in one consistent SQLite snapshot.
@@ -94,5 +94,5 @@ export function dailyCounts(id:string,now:number){
       UNION ALL
       SELECT (at+28800000)/86400000 AS day, up=1, up=2, up=0 FROM samples WHERE id=? AND at<=?
     ) GROUP BY day
-  `).all(id,id,now) as {day:number;healthy:number;degraded:number;down:number}[]
+  `).all(id,id,now).map(day=>({...day})) as {day:number;healthy:number;degraded:number;down:number}[]
 }

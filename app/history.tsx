@@ -1,50 +1,52 @@
 import {translator,type Locale} from '../lib/i18n'
-import {dailyCounts} from '../lib/store'
-import { daily, hourly } from '../lib/history'
-import type { Row } from '../lib/types'
+import {daily,hourlyTotals} from '../lib/history'
+import {useState} from 'react'
+import type {BoardData} from '../lib/board'
 import './history.css'
 
 const clock = new Intl.DateTimeFormat('zh-TW', {
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei'
 })
 
-export default function History({row, now, locale,month}: {month:boolean;row: Row; now: number; locale:Locale}) {
+export default function History({row,locale,month,now}:{now:number;month:boolean;row:BoardData['rows'][number];locale:Locale}) {
+  const [open,setOpen]=useState(false)
   const t=translator(locale)
-  const last = row.history.at(-1)
+  const last = row.last
   const calendar=new Intl.DateTimeFormat(locale,{month:'numeric',day:'numeric',timeZone:'Asia/Taipei'})
-  const bins = (month?daily(row,now,dailyCounts(row.id,now)):hourly(row, now)).map(bin => {
+  const bins = (month?daily(row,now,row.days):hourlyTotals(row,now,row.hours)).map(bin => {
     const range = month?calendar.format(bin.from):clock.format(bin.from) + '–' + clock.format(bin.to)
+    const state=bin.state==='降級'?'憑證異常':bin.state
     const measured = bin.up + bin.down + bin.degraded > 0
-    const counts = !measured ? '' : locale!=='zh-TW' ? ` (${t('正常')} ${bin.up}, ${t('降級')} ${bin.degraded}, ${t('異常')} ${bin.down})` : `（正常 ${bin.up} 次，降級 ${bin.degraded} 次，異常 ${bin.down} 次）`
-    return {...bin, range, measured, label: range + ' ' + t(bin.state) + counts}
+    const counts = !measured ? '' : locale!=='zh-TW' ? ` (${t('正常')} ${bin.up}, ${t('憑證異常')} ${bin.degraded}, ${t('異常')} ${bin.down})` : `（正常 ${bin.up} 次，憑證異常 ${bin.degraded} 次，異常 ${bin.down} 次）`
+    return {...bin, status:t(state), range, measured, label: range + ' ' + t(state) + counts}
   })
   const name = t(row.name) + ' ' + t(month?'過去 30 天紀錄':'過去 24 小時紀錄')
-  return <details className="history" data-month={month}>
+  return <details onToggle={e=>setOpen(e.currentTarget.open)} className="history" data-month={month}>
     <summary aria-label={name}>
       {bins.map((bin, i) => <i key={i} aria-hidden="true" data-state={bin.state} title={bin.label} />)}
       <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
         <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </summary>
-    <div className="history-scroll" role="region" aria-label={name} tabIndex={0}>
+    {open && <div className="history-scroll" role="region" aria-label={name} tabIndex={0}>
       <table aria-label={name + t('（各時段檢查次數）')}>
         {last && <caption>{t('最後檢查')} <time dateTime={new Date(last.at).toISOString()}>
           {new Date(last.at).toLocaleString(locale,{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}
         </time> {t('（臺灣時間）')}</caption>}
         <thead><tr>
           <th scope="col">{t('臺灣時間')}</th><th scope="col">{t('狀態')}</th>
-          <th scope="col">{t('正常')}</th><th scope="col">{t('降級')}</th><th scope="col">{t('異常')}</th>
+          <th scope="col">{t('正常')}</th><th scope="col">{t('憑證異常')}</th><th scope="col">{t('異常')}</th>
         </tr></thead>
         <tbody>{bins.toReversed().map((bin, i) =>
           <tr key={i}>
             <th scope="row">{bin.range}</th>
-            <td><i aria-hidden="true" data-state={bin.state} />{t(bin.state)}</td>
+            <td><i aria-hidden="true" data-state={bin.state} />{bin.status}</td>
             <td>{bin.measured ? bin.up : '—'}</td>
             <td>{bin.measured ? bin.degraded : '—'}</td>
             <td>{bin.measured ? bin.down : '—'}</td>
           </tr>
         )}</tbody>
       </table>
-    </div>
+    </div>}
   </details>
 }

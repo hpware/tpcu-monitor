@@ -4,6 +4,11 @@
   "臺北城市科技大學非官方連線監測。查看校務系統、電子郵件與學習資源近 30 天的檢查結果及停機公告。": "Unofficial connectivity monitor for Taipei City University of Science and Technology (TPCU). View 30-day check results and outage notices for campus systems, email, and learning resources.",
 
   "正常": "OK",
+  "憑證過期": "Expired cert",
+  "憑證異常": "TLS warning",
+  "主要入口": "Main portal",
+  "無法使用": "Unavailable",
+  "憑證異常的服務仍有回應，但瀏覽器可能顯示安全警告。": "Services with certificate issues responded, but your browser may show a security warning.",
   "降級": "Degraded",
   "部分異常": "Partial",
   "異常": "Down",

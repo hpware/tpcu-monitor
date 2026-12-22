@@ -144,3 +144,6 @@ a.name { padding:8px 0; margin:-8px 0; text-decoration:none }
 i[data-state="公告封鎖"] { background:#c25b15 }
 .status[data-state="公告封鎖"] { color:#903609 }
 .board h2 { overflow-wrap:anywhere }
+.down-links { display:flex; flex-wrap:wrap; gap:5px 16px; align-items:baseline; margin:12px 0; font-size:14px }
+.down-links strong { color:#b52c32 }
+.down-links a { overflow-wrap:anywhere }

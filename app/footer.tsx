@@ -2,7 +2,6 @@
 
 import {translator,type Locale} from '../lib/i18n'
 import {useEffect, useState} from 'react'
-import {useRouter} from 'next/navigation'
 import {Toaster, toast} from 'sonner'
 
 import {loginNotices,type LoginNotice} from '../lib/login-notice'
@@ -11,7 +10,6 @@ const failure=loginNotices.login
 
 export default function Footer({loggedIn,locale}:{loggedIn:boolean;locale:Locale}){
   const t=translator(locale)
-  const router=useRouter()
   const [busy,setBusy]=useState(false)
 
   useEffect(()=>{
@@ -21,9 +19,7 @@ export default function Footer({loggedIn,locale}:{loggedIn:boolean;locale:Locale
       document.cookie='__Host-login-notice=; Max-Age=0; Path=/; Secure; SameSite=Lax'
       toast.error(t(loginNotices[notice as LoginNotice]))
     }
-    const timer=setInterval(()=>router.refresh(),60000)
-    return ()=>clearInterval(timer)
-  },[router])
+  },[])
 
   async function login(){
     setBusy(true)

@@ -1,17 +1,29 @@
 import type { Row } from './types.ts'
 
 const hour = 3600000
-export function hourly({history, override}: Pick<Row, 'history' | 'override'>, now:number) {
+function hours(now:number){
   const start = now - 24 * hour
-  const bins = Array.from({length:24}, (_, i) => ({
+  return Array.from({length:24}, (_, i) => ({
     from:start + i * hour, to:start + (i+1) * hour, up:0, degraded:0, down:0,
   }))
+}
+export function hourly({history, override}: Pick<Row, 'history' | 'override'>, now:number) {
+  const start=now-24*hour
+  const bins=hours(now)
   for (const s of history) {
     if (s.at < start || s.at > now || (override && s.at >= override.since)) continue
     const bin = bins[Math.min(23, Math.floor((s.at - start) / hour))]
     if (s.degraded) bin.degraded++
     else if (s.up) bin.up++
     else bin.down++
+  }
+  return states(bins,override,now)
+}
+
+export function hourlyTotals({override}:Pick<Row,"override">,now:number,totals:{slot:number;healthy:number;degraded:number;down:number}[]){
+  const bins=hours(now)
+  for(const item of totals){
+    Object.assign(bins[item.slot],{up:item.healthy,degraded:item.degraded,down:item.down})
   }
   return states(bins,override,now)
 }
