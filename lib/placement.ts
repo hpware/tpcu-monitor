@@ -1,8 +1,9 @@
+import {defaultIcon,isCategoryIcon} from './category-icons.ts'
 import {catalog} from './devices.ts'
 import {services} from './services.ts'
 import {db} from './store.ts'
 
-export type Section={name:string; ids:string[]}
+export type Section={name:string; ids:string[]; icon?:string}
 export const hidden='舊校務節點'
 const index=()=>new Map(catalog().map(s=>[s.id,s]))
 const names=[...new Set(services.map(s=>s.group))].filter(g=>g!==hidden).concat(hidden)
@@ -14,6 +15,7 @@ export function validLayout(input:unknown):input is Section[]{
   const seen=new Set<string>()
   for(const section of input){
     const {name,ids}=section??{}
+    if(section?.icon!==undefined && !isCategoryIcon(section.icon)) return false
     if(typeof name!=='string'||!name.trim()||name.trim()!==name||name==="不顯示"||name.length>40||
       seen.has(name)||!Array.isArray(ids)||ids.length>byId.size) return false
     seen.add(name)
@@ -35,6 +37,9 @@ export function placement(){
   for(const id of remaining){
     const target=sections.find(s=>s.name===byId.get(id)!.group) ?? sections.find(s=>s.name===hidden)!
     target.ids.push(id)
+  }
+  for(const section of sections){
+    if(section.name!==hidden && !isCategoryIcon(section.icon)) section.icon=defaultIcon(section.name)
   }
   sections.sort((a,b)=>Number(a.name===hidden)-Number(b.name===hidden))
   return {revision:Number(saved?.revision??0),sections}

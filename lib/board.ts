@@ -1,9 +1,12 @@
-import {arranged,hidden} from './placement.ts'
+import {defaultIcon} from './category-icons.ts'
+import {arranged,hidden,placement} from './placement.ts'
 import {dailyCounts,enabled,notices,snapshot,db} from './store.ts'
 import type {hourlyTotals} from './history.ts'
 
 export function boardData(){
-  const rows=snapshot(arranged().filter(s=>enabled(s.id)&&s.group!==hidden),true)
+  const {sections}=placement()
+  const icons=new Map(sections.map(s=>[s.name,s.icon]))
+  const rows=snapshot(arranged(sections).filter(s=>enabled(s.id)&&s.group!==hidden),true)
   const now=Date.now()
   const start=now-86400000
   const counts=db().prepare(`
@@ -16,7 +19,7 @@ export function boardData(){
     rows:rows.map(({history,...row})=>{
       const end=Math.min(now,(row.override?.since??Infinity)-1)
       const totals=counts.all(start,row.id,start,end).map(item=>({...item})) as Parameters<typeof hourlyTotals>[2]
-      return {...row,last:history.at(-1),hours:totals,days:dailyCounts(row.id,now)}
+      return {...row,icon:icons.get(row.group)??defaultIcon(row.group),last:history.at(-1),hours:totals,days:dailyCounts(row.id,now)}
     })
   }
 }

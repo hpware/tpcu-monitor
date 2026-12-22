@@ -3,17 +3,14 @@
 import {useEffect,useState,type MouseEvent} from 'react'
 import type {BoardData} from '../lib/board'
 import {viewFromUrl,viewUrl,type View} from '../lib/view'
-import {Activity, ArrowUpRight, BookOpen, Building2, Globe, Mail, Network, type LucideIcon} from 'lucide-react'
+import {Activity, ArrowUpRight} from 'lucide-react'
 import {statusLabel} from '../lib/status-label'
 import {translator} from '../lib/i18n'
 import {title,disclaimer,description} from '../lib/site'
 import Language from './language'
 import History from './history'
 import Footer from './footer'
-
-const icons:Record<string,LucideIcon> = {
-  校務行政:Building2, 校園網站:Globe, 學習資源:BookOpen, 帳號與郵件:Mail, 校園網路:Network
-}
+import {CategoryIcon} from './category-icons'
 
 type Snapshot={data:BoardData;loggedIn:boolean}
 export default function Board({initial,snapshot,site}:{initial:View;snapshot:Snapshot;site:string|null}){
@@ -77,7 +74,7 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
   const healthy = items.filter(i => i.status === '正常').length
   const sections = [...new Set(items.map(i => i.row.group))].map(group => {
     const entries=items.filter(i=>i.row.group===group)
-    return {group,icon:Object.hasOwn(icons,group)?icons[group]:Globe,entries}
+    return {group,icon:entries[0].row.icon,entries}
   })
   const down = items.filter(i => i.status === '異常').length
   const degraded = items.filter(i => i.status === '降級').length
@@ -115,10 +112,10 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
       <span>{t(month?'每格 1 天':'每格 1 小時')}</span>
       <div>{['正常','降級','部分異常','異常','公告停機',...(blocked?['公告封鎖']:[]),'無資料'].map(s=><span key={s}><i data-state={s}/>{t(s==='降級'?'憑證異常':s)}</span>)}</div>
     </div>
-    {sections.map(({group,icon:Icon,entries}) =>
+    {sections.map(({group,icon,entries}) =>
       <section key={group}>
       <div className="section-heading">
-        <h2><Icon size={17} aria-hidden="true"/>{t(group)}</h2>
+        <h2><CategoryIcon name={icon} size={17} aria-hidden="true"/>{t(group)}</h2>
       </div>
       <ul>{entries.map(({row,status,label}) =>
         <li key={row.id} id={'service-'+row.id}>
