@@ -7,8 +7,6 @@
   "憑證過期": "Expired cert",
   "憑證異常": "TLS warning",
   "主要入口": "Main portal",
-  "無法使用": "Unavailable",
-  "憑證異常的服務仍有回應，但瀏覽器可能顯示安全警告。": "Services with certificate issues responded, but your browser may show a security warning.",
   "降級": "Degraded",
   "部分異常": "Partial",
   "異常": "Down",

@@ -77,8 +77,7 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
   const healthy = items.filter(i => i.status === '正常').length
   const sections = [...new Set(items.map(i => i.row.group))].map(group => {
     const entries=items.filter(i=>i.row.group===group)
-    const sharedWarning=entries.some(i=>i.status==='降級') ? t('憑證異常的服務仍有回應，但瀏覽器可能顯示安全警告。') : null
-    return {group,icon:Object.hasOwn(icons,group)?icons[group]:Globe,entries,sharedWarning}
+    return {group,icon:Object.hasOwn(icons,group)?icons[group]:Globe,entries}
   })
   const down = items.filter(i => i.status === '異常').length
   const degraded = items.filter(i => i.status === '降級').length
@@ -107,10 +106,6 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
         </p>
         {latest>0 && <small>{t('最後檢查')} {time} {t('（臺灣時間）')}</small>}
       </div>
-      {down>0 && <div className="down-links">
-        <strong>{t('無法使用')}</strong>
-        {items.filter(i=>i.status==='異常').map(({row})=><a key={row.id} href={'#service-'+row.id}>{t(row.name)}</a>)}
-      </div>}
     </header>
     <div className="legend">
       <nav className="ranges" aria-label={t('歷史紀錄')}>
@@ -120,11 +115,10 @@ export default function Board({initial,snapshot,site}:{initial:View;snapshot:Sna
       <span>{t(month?'每格 1 天':'每格 1 小時')}</span>
       <div>{['正常','降級','部分異常','異常','公告停機',...(blocked?['公告封鎖']:[]),'無資料'].map(s=><span key={s}><i data-state={s}/>{t(s==='降級'?'憑證異常':s)}</span>)}</div>
     </div>
-    {sections.map(({group,icon:Icon,entries,sharedWarning}) =>
+    {sections.map(({group,icon:Icon,entries}) =>
       <section key={group}>
       <div className="section-heading">
         <h2><Icon size={17} aria-hidden="true"/>{t(group)}</h2>
-        {sharedWarning && <small>{sharedWarning}</small>}
       </div>
       <ul>{entries.map(({row, last, status,label}) =>
         <li key={row.id} id={'service-'+row.id}>

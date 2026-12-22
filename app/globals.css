@@ -76,7 +76,6 @@ i[data-state="無資料"] { background:#e1e7ed }
 }
 .board h2 { font-size:15px; color:#23394e; padding:0; font-weight:650 }
 .board h2 svg { color:#546c83; flex:none }
-.section-heading small { font-size:13px; color:#895307 }
 .board section ul { border-color:#e3e9ee }
 .board section li { padding:12px 18px; scroll-margin-top:20px; border-color:#e9eef2 }
 .board section li:last-child { border-bottom:0; border-radius:0 0 11px 11px }
@@ -144,6 +143,3 @@ a.name { padding:8px 0; margin:-8px 0; text-decoration:none }
 i[data-state="公告封鎖"] { background:#c25b15 }
 .status[data-state="公告封鎖"] { color:#903609 }
 .board h2 { overflow-wrap:anywhere }
-.down-links { display:flex; flex-wrap:wrap; gap:5px 16px; align-items:baseline; margin:12px 0; font-size:14px }
-.down-links strong { color:#b52c32 }
-.down-links a { overflow-wrap:anywhere }
